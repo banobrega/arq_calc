@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light only">
+  <title>Documentação visual | arq-calc</title>
+  <meta name="description" content="Como o arq-calc funciona: calculadoras de índices urbanísticos e de rampa, sistema visual, regras de cálculo e API.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' fill='%23FBFCFB' stroke='%2324364A' stroke-width='2'/%3E%3Cpath d='M7 25 L25 25 L25 13 Z' fill='%23DCE8F2' stroke='%2328679A' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="#inicio">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26"/><path d="M7 25 L25 25 L25 13 Z"/></svg>
+      arq-calc
+    </a>
+    <p>Documentação visual. <a href="tecnologias.html">Entenda as tecnologias</a></p>
+  </header>
+
+  <div class="pagina">
+    <nav class="sumario" aria-labelledby="titulo-sumario">
+      <h2 id="titulo-sumario">Nesta página</h2>
+      <ol>
+        <li><a href="#inicio">Visão geral</a></li>
+        <li><a href="#calculadoras">As calculadoras</a></li>
+        <li><a href="#desenhos">Como as telas funcionam</a></li>
+        <li><a href="#sistema-visual">Sistema visual</a></li>
+        <li><a href="#regras">Regras de cálculo</a></li>
+        <li><a href="#fluxo">Do campo ao desenho</a></li>
+        <li><a href="#api">API</a></li>
+        <li><a href="#codigo">Código e testes</a></li>
+        <li><a href="#aviso">Limites legais e NBR</a></li>
+        <li><a href="tecnologias.html">Guia das tecnologias</a></li>
+      </ol>
+    </nav>
+
+    <main class="conteudo">
+      <section class="introducao" id="inicio" aria-labelledby="titulo-inicio">
+        <h1 id="titulo-inicio">arq-calc</h1>
+        <p>Duas calculadoras para quem projeta: índices urbanísticos e rampa com verificação da NBR 9050. Os resultados aparecem enquanto você digita, e a rampa ganha um desenho técnico em corte que muda de proporção com os números.</p>
+        <figure class="figura">
+          <img src="assets/tela-indices.png" width="1536" height="730" alt="Tela da calculadora de índices: campos de áreas e de limites da zona lado a lado à esquerda e, à direita, o quadro de áreas e índices com a situação de cada índice abaixo.">
+          <figcaption>A calculadora de índices com um lote de 360 m², do jeito que aparece num notebook Full HD: a página inteira cabe na tela, sem rolagem.</figcaption>
+        </figure>
+      </section>
+
+      <section id="calculadoras" aria-labelledby="titulo-calculadoras">
+        <h2 id="titulo-calculadoras">As calculadoras</h2>
+
+        <h3>Índices urbanísticos</h3>
+        <p>Você informa a área do terreno, a área de projeção, a área construída e a área permeável. A calculadora devolve a taxa de ocupação, o coeficiente de aproveitamento, a taxa de permeabilidade e a área total permeável. Cada índice aparece assim que os campos dele são válidos, sem esperar os demais.</p>
+        <p>Os limites da zona são opcionais. Preenchidos, cada índice diz se está dentro ou fora e quanto sobra ou falta, em pontos percentuais e em m². Por exemplo: “Fora do limite, passa 0,10 no coeficiente. Reduza a área construída em pelo menos 36,00 m².”</p>
+
+        <div class="celular-e-texto">
+          <img src="assets/celular-indices.png" width="390" height="844" alt="A calculadora de índices em um celular: o quadro de áreas e índices ocupa a largura da tela e a situação de cada índice fica logo abaixo.">
+          <div>
+            <p>No celular, os campos ficam numa coluna só e a prancha vem logo depois, ocupando a largura da tela. Ali a página rola normalmente; a regra de caber numa tela vale para o notebook.</p>
+            <p>Os campos usam teclado numérico com vírgula (<code>inputmode="decimal"</code>), e cada mensagem de erro fica ligada ao campo por <code>aria-describedby</code>.</p>
+          </div>
+        </div>
+
+        <h3>Rampa</h3>
+        <p>Um seletor define o que descobrir: inclinação, comprimento ou altura. Você informa os outros dois valores. O resultado traz também a razão 1:n e o ângulo em graus, e a verificação da NBR 9050 diz qual regra foi aplicada e o que ajustar.</p>
+        <div class="par">
+          <figure class="figura">
+            <img src="assets/prancha-rampa-conforme.png" width="824" height="577" alt="Rampa conforme: 9,60 m de comprimento e 0,80 m de altura, com inclinação de 8,33 por cento desenhada em azul sobre a linha tracejada do limite.">
+            <figcaption>Descobrir a inclinação: 0,80 m em 9,60 m dá 8,33 % (1:12), conforme. O valor calculado fica em azul.</figcaption>
+          </figure>
+          <figure class="figura">
+            <img src="assets/prancha-rampa-nao-conforme.png" width="824" height="577" alt="Rampa não conforme: inclinação de 10 por cento, com o piso da rampa em vermelho passando acima da linha tracejada de 8,33 por cento.">
+            <figcaption>Calcular o comprimento: 1,20 m a 10 % pede 12,00 m. O piso em vermelho passa acima da linha de 8,33 % e a rampa não é conforme.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="desenhos" aria-labelledby="titulo-desenhos">
+        <h2 id="titulo-desenhos">Como as telas funcionam</h2>
+        <p>O desenho da rampa é o elemento mais marcante da interface e o único lugar onde ela se permite ousar. Todo o resto é formulário e tabela. Cada traço tem um significado: hachura diz material cortado, linha tracejada diz limite de norma, azul diz valor calculado.</p>
+
+        <h3>Índices numa tela só</h3>
+        <figure class="figura" style="max-width: 38rem">
+          <img src="assets/prancha-indices.png" width="744" height="487" alt="Prancha da calculadora de índices com o quadro de áreas e índices e, abaixo, a situação de cada índice em relação aos limites da zona.">
+        </figure>
+        <ul>
+          <li>A página de índices foi desenhada para caber inteira numa tela de notebook Full HD com o Windows em 125 %, que deixa cerca de 1536 × 730 px úteis no navegador. Mesmo no pior caso, com erros em dois campos e um aviso, ela não cria barra de rolagem.</li>
+          <li>Áreas do projeto e limites da zona ficam lado a lado. Os limites estão sempre à vista: escondê-los num acordeão empurraria a página para fora da tela quando abertos.</li>
+          <li>À direita, a prancha reúne o quadro de áreas e índices e, logo abaixo, a situação de cada índice, com a margem em pontos percentuais e em m².</li>
+          <li>Uma versão anterior tinha uma planta esquemática do lote com as áreas hachuradas. Ela foi retirada para a calculadora caber numa tela e manter o foco nos números.</li>
+        </ul>
+
+        <h3>Rampa em corte</h3>
+        <ul>
+          <li>A rampa é desenhada em proporção real. Uma rampa de 8 % parece quase plana, e é isso que ela é: exagerar a escala vertical deixaria o desenho mais vistoso e menos verdadeiro.</li>
+          <li>Para compensar, a folha é recortada na altura do desenho. Rampas suaves não deixam uma faixa vazia acima delas.</li>
+          <li>As linhas tracejadas de 5 %, 6,25 % e 8,33 % saem do pé da rampa. Basta olhar se o piso passa acima ou abaixo delas.</li>
+          <li>As cotas seguem a convenção de desenho técnico, com linhas de chamada e marcas a 45°. Os textos têm um halo da cor do papel, para continuar legíveis quando cruzam uma linha.</li>
+        </ul>
+
+        <h3>Movimento</h3>
+        <p>Há um único momento orquestrado: a moldura da prancha se desenha ao abrir a página. Fora isso, o movimento só responde à pessoa: o desenho interpola para a nova proporção em 220 ms e a célula do quadro que mudou pisca em azul claro. Com <code>prefers-reduced-motion</code>, nada se move.</p>
+      </section>
+
+      <section id="sistema-visual" aria-labelledby="titulo-sistema">
+        <h2 id="titulo-sistema">Sistema visual</h2>
+        <p>O conceito é uma prancha técnica sobre papel vegetal. A interface usa só tema claro, por pedido do cliente: sem fundos escuros, sem modo escuro automático, inclusive nos blocos de código desta página.</p>
+
+        <h3>Paleta</h3>
+        <ul class="paleta">
+          <li><div class="amostra" style="background:#EAEFEF"></div><div class="info"><strong>Papel vegetal</strong><span class="hex">#EAEFEF</span><br>Fundo geral. Um cinza-esverdeado frio, longe do creme.</div></li>
+          <li><div class="amostra" style="background:#FBFCFB"></div><div class="info"><strong>Prancha</strong><span class="hex">#FBFCFB</span><br>A folha do desenho e os campos.</div></li>
+          <li><div class="amostra" style="background:#28679A"></div><div class="info"><strong>Heliográfico</strong><span class="hex">#28679A</span><br>Interação, foco e valor calculado. 5,2:1 sobre o fundo.</div></li>
+          <li><div class="amostra" style="background:#3E7A4C"></div><div class="info"><strong>Permeável</strong><span class="hex">#3E7A4C</span><br>“Dentro do limite” e “Conforme”.</div></li>
+          <li><div class="amostra" style="background:#B0263C"></div><div class="info"><strong>Lápis de correção</strong><span class="hex">#B0263C</span><br>Só para “fora do limite”, “não conforme” e erros. 5,7:1.</div></li>
+          <li><div class="amostra" style="background:#24364A"></div><div class="info"><strong>Grafite</strong><span class="hex">#24364A</span><br>Texto principal, no lugar do preto. 10,6:1 sobre o fundo.</div></li>
+        </ul>
+        <p style="margin-top: var(--e3)">O texto secundário usa <strong>Cota</strong> (<code>#566878</code>, 5,0:1). Cor nunca carrega o significado sozinha: “Dentro” e “Fora” estão sempre escritos.</p>
+
+        <h3>Tipografia</h3>
+        <p>Uma família, Barlow, em duas larguras. A normal fica no texto e nos campos. A semicondensada fica nos títulos, nas cotas e no carimbo, porque a letra estreita e geométrica lembra a caligrafia técnica normatizada. Escala de razão 1,25 a partir de 16 px, com algarismos tabulares nos resultados.</p>
+        <dl class="escala">
+          <div><dt>31 px</dt><dd style="font-family:var(--fonte-tecnica);font-weight:600;font-size:1.953rem">Índices urbanísticos</dd></div>
+          <div><dt>25 px</dt><dd style="font-family:var(--fonte-tecnica);font-weight:600;font-size:1.5625rem">50,00 %</dd></div>
+          <div><dt>20 px</dt><dd style="font-family:var(--fonte-tecnica);font-weight:600;font-size:1.25rem">Verificação NBR 9050</dd></div>
+          <div><dt>16 px</dt><dd>Área permeável. Informe um valor a partir de zero.</dd></div>
+          <div><dt>14 px</dt><dd style="font-size:0.9rem;color:var(--cota)">A soma das áreas de todos os pavimentos.</dd></div>
+        </dl>
+
+        <h3>Hachura</h3>
+        <p>O corte da rampa usa a hachura de material cortado, como num desenho de seção.</p>
+        <div class="hachuras">
+          <svg class="defs" aria-hidden="true">
+            <defs>
+              <pattern id="dh-corte" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#28679A" stroke-opacity="0.45"/></pattern>
+            </defs>
+          </svg>
+          <figure><svg viewBox="0 0 160 90" aria-hidden="true"><path d="M0 90 L160 90 L160 20 Z" fill="url(#dh-corte)"/><line x1="0" y1="90" x2="160" y2="20" stroke="#28679A" stroke-width="3.5" stroke-linecap="round"/></svg><figcaption><strong>Rampa em corte</strong>Hachura de material cortado, piso em traço grosso.</figcaption></figure>
+        </div>
+
+        <h3>O que ficou de fora, e por quê</h3>
+        <ul>
+          <li>Fundo azul de cianotipia com linhas brancas: é escuro, o que o cliente vetou, e é o clichê óbvio de “arquitetura”. O azul ficou só como cor de interação.</li>
+          <li>Três cartões com número grande e sombra: é o kit genérico de painel. Os resultados foram para o carimbo, uma tabela que existe de verdade no vocabulário de quem desenha.</li>
+          <li>Planta do lote na calculadora de índices: existiu numa versão anterior e saiu para a página caber numa tela de notebook sem rolagem.</li>
+          <li>Animações de entrada em cada seção: o movimento ficou reservado para o que responde à digitação.</li>
+        </ul>
+      </section>
+
+      <section id="regras" aria-labelledby="titulo-regras">
+        <h2 id="titulo-regras">Regras de cálculo</h2>
+
+        <h3>Índices urbanísticos</h3>
+        <div class="tabela-rolagem">
+          <table>
+            <thead><tr><th scope="col">Índice</th><th scope="col">Fórmula</th></tr></thead>
+            <tbody>
+              <tr><td>Taxa de ocupação (%)</td><td>área de projeção ÷ área do terreno × 100</td></tr>
+              <tr><td>Coeficiente de aproveitamento</td><td>área construída ÷ área do terreno</td></tr>
+              <tr><td>Taxa de permeabilidade (%)</td><td>área permeável ÷ área do terreno × 100</td></tr>
+              <tr><td>Área total permeável (m²)</td><td>área permeável</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Validações: o terreno precisa ser maior que zero; áreas não podem ser negativas; área permeável e área de projeção não podem passar do terreno; a área construída pode, porque coeficiente maior que 1 é normal.</p>
+
+        <h3>Rampa</h3>
+        <div class="tabela-rolagem">
+          <table>
+            <thead><tr><th scope="col">Descobrir</th><th scope="col">Entradas</th><th scope="col">Fórmula</th></tr></thead>
+            <tbody>
+              <tr><td>Inclinação</td><td>comprimento e altura</td><td>i = (h ÷ c) × 100</td></tr>
+              <tr><td>Comprimento</td><td>inclinação e altura</td><td>c = (h ÷ i) × 100</td></tr>
+              <tr><td>Altura</td><td>inclinação e comprimento</td><td>h = (c × i) ÷ 100</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Razão 1:n com n = 100 ÷ i; acima de 100 %, a razão vira m:1. Ângulo = arco tangente de i ÷ 100. Valores zero ou negativos geram mensagem explicando por que a conta não existe, nunca uma exceção.</p>
+
+        <h3>Verificação NBR 9050, um segmento</h3>
+        <div class="tabela-rolagem">
+          <table>
+            <thead><tr><th scope="col">Inclinação</th><th scope="col">Regra</th></tr></thead>
+            <tbody>
+              <tr><td>até 5 %</td><td>Não é considerada rampa</td></tr>
+              <tr><td>acima de 5 % até 6,25 % (1:16)</td><td>Desnível máximo de 1,50 m por segmento</td></tr>
+              <tr><td>acima de 6,25 % até 8,33 % (1:12)</td><td>Desnível máximo de 0,80 m por segmento</td></tr>
+              <tr><td>acima de 8,33 %</td><td class="nc">Não conforme</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A inclinação é comparada arredondada a duas casas, como a norma escreve os limites, e 1:12 exato fica conforme. Quando não é conforme, a calculadora propõe o caminho: comprimento mínimo a 1:12, inclinação de até 6,25 % ou o número de segmentos com patamares.</p>
+      </section>
+
+      <section id="fluxo" aria-labelledby="titulo-fluxo">
+        <h2 id="titulo-fluxo">Do campo ao desenho</h2>
+        <p>Toda fórmula vive nos módulos Python. O JavaScript lê os campos, chama a API e desenha o que volta. Esta é a sequência de cada atualização:</p>
+        <div class="fluxo">
+          <svg viewBox="0 0 900 190" role="img" aria-labelledby="desc-fluxo">
+            <title id="desc-fluxo">Fluxo: a pessoa digita, o navegador espera 250 ms, envia os campos para a API, os módulos Python calculam e a interface desenha a resposta</title>
+            <defs><marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#566878"/></marker></defs>
+            <g>
+              <rect class="f-caixa" x="10" y="40" width="150" height="96" rx="3"/>
+              <text class="f-num" x="24" y="64">1</text>
+              <text class="f-titulo" x="24" y="86">Você digita</text>
+              <text class="f-texto" x="24" y="106">“12,5” ou “12.5”,</text>
+              <text class="f-texto" x="24" y="122">os dois valem</text>
+            </g>
+            <path class="f-seta" d="M160 88 L190 88"/>
+            <g>
+              <rect class="f-caixa" x="192" y="40" width="150" height="96" rx="3"/>
+              <text class="f-num" x="206" y="64">2</text>
+              <text class="f-titulo" x="206" y="86">Espera 250 ms</text>
+              <text class="f-texto" x="206" y="106">e cancela pedidos</text>
+              <text class="f-texto" x="206" y="122">antigos</text>
+            </g>
+            <path class="f-seta" d="M342 88 L372 88"/>
+            <g>
+              <rect class="f-caixa" x="374" y="40" width="150" height="96" rx="3"/>
+              <text class="f-num" x="388" y="64">3</text>
+              <text class="f-titulo" x="388" y="86">POST /api/…</text>
+              <text class="f-texto" x="388" y="106">rotas.py só traduz</text>
+              <text class="f-texto" x="388" y="122">HTTP em chamada</text>
+            </g>
+            <path class="f-seta" d="M524 88 L554 88"/>
+            <g>
+              <rect class="f-caixa-py" x="556" y="40" width="150" height="96" rx="3"/>
+              <text class="f-num" x="570" y="64">4</text>
+              <text class="f-titulo" x="570" y="86">app/calculos</text>
+              <text class="f-texto" x="570" y="106">valida, calcula e</text>
+              <text class="f-texto" x="570" y="122">formata em pt-BR</text>
+            </g>
+            <path class="f-seta" d="M706 88 L736 88"/>
+            <g>
+              <rect class="f-caixa" x="738" y="40" width="150" height="96" rx="3"/>
+              <text class="f-num" x="752" y="64">5</text>
+              <text class="f-titulo" x="752" y="86">Desenho e quadro</text>
+              <text class="f-texto" x="752" y="106">SVG, carimbo e</text>
+              <text class="f-texto" x="752" y="122">aviso via aria-live</text>
+            </g>
+            <text class="f-texto" x="556" y="166">Sem Flask: testado direto com pytest</text>
+          </svg>
+        </div>
+      </section>
+
+      <section id="api" aria-labelledby="titulo-api">
+        <h2 id="titulo-api">API</h2>
+        <p>Os valores podem chegar como texto, com vírgula ou ponto, ou como número. Cada resposta traz o valor cru, para o desenho, e o texto formatado, para exibir.</p>
+
+        <h3>POST /api/indices</h3>
+        <p>Responde sempre 200, com o que foi possível calcular e os erros por campo.</p>
+<pre><code>{
+  <span class="k">"area_terreno"</span>: <span class="s">"360"</span>,
+  <span class="k">"area_projecao"</span>: <span class="s">"180"</span>,
+  <span class="k">"area_construida"</span>: <span class="s">"540"</span>,
+  <span class="k">"area_permeavel"</span>: <span class="s">"72"</span>,
+  <span class="k">"taxa_ocupacao_max"</span>: <span class="s">"60"</span>
+}</code></pre>
+<pre><code>{
+  <span class="k">"ok"</span>: <span class="n">true</span>,
+  <span class="k">"indices"</span>: {
+    <span class="k">"taxa_ocupacao"</span>: {
+      <span class="k">"valor"</span>: <span class="n">50.0</span>,
+      <span class="k">"texto"</span>: <span class="s">"50,00 %"</span>,
+      <span class="k">"situacao"</span>: {
+        <span class="k">"dentro"</span>: <span class="n">true</span>,
+        <span class="k">"limite"</span>: <span class="n">60.0</span>,
+        <span class="k">"margem"</span>: <span class="n">10.0</span>,
+        <span class="k">"mensagem"</span>: <span class="s">"Dentro do limite, sobram 10,0 pontos percentuais (cerca de 36,00 m² de projeção)."</span>
+      }
+    },
+    <span class="k">"coeficiente_aproveitamento"</span>: { <span class="k">"valor"</span>: <span class="n">1.5</span>, <span class="k">"texto"</span>: <span class="s">"1,50"</span>, <span class="k">"situacao"</span>: <span class="n">null</span> },
+    <span class="k">"taxa_permeabilidade"</span>: { <span class="k">"valor"</span>: <span class="n">20.0</span>, <span class="k">"texto"</span>: <span class="s">"20,00 %"</span>, <span class="k">"situacao"</span>: <span class="n">null</span> },
+    <span class="k">"area_permeavel_total"</span>: { <span class="k">"valor"</span>: <span class="n">72.0</span>, <span class="k">"texto"</span>: <span class="s">"72,00 m²"</span>, <span class="k">"situacao"</span>: <span class="n">null</span> }
+  },
+  <span class="k">"areas"</span>: {
+    <span class="k">"area_terreno"</span>: { <span class="k">"valor"</span>: <span class="n">360.0</span>, <span class="k">"texto"</span>: <span class="s">"360,00 m²"</span> },
+    <span class="k">"area_restante"</span>: { <span class="k">"valor"</span>: <span class="n">108.0</span>, <span class="k">"texto"</span>: <span class="s">"108,00 m²"</span> }
+  },
+  <span class="k">"erros"</span>: {},
+  <span class="k">"avisos"</span>: []
+}</code></pre>
+
+        <h3>POST /api/rampa</h3>
+        <p>Responde 200 com o resultado, 422 com erros por campo, ou 400 se o corpo não for JSON.</p>
+<pre><code>{ <span class="k">"modo"</span>: <span class="s">"comprimento"</span>, <span class="k">"inclinacao"</span>: <span class="s">"10"</span>, <span class="k">"altura"</span>: <span class="s">"1,2"</span> }</code></pre>
+<pre><code>{
+  <span class="k">"ok"</span>: <span class="n">true</span>,
+  <span class="k">"modo"</span>: <span class="s">"comprimento"</span>,
+  <span class="k">"valores"</span>: {
+    <span class="k">"comprimento"</span>: { <span class="k">"valor"</span>: <span class="n">12.0</span>, <span class="k">"texto"</span>: <span class="s">"12,00 m"</span> },
+    <span class="k">"altura"</span>: { <span class="k">"valor"</span>: <span class="n">1.2</span>, <span class="k">"texto"</span>: <span class="s">"1,20 m"</span> },
+    <span class="k">"inclinacao"</span>: { <span class="k">"valor"</span>: <span class="n">10.0</span>, <span class="k">"texto"</span>: <span class="s">"10,00 %"</span> }
+  },
+  <span class="k">"razao"</span>: <span class="s">"1:10"</span>,
+  <span class="k">"graus"</span>: { <span class="k">"valor"</span>: <span class="n">5.710593</span>, <span class="k">"texto"</span>: <span class="s">"5,71°"</span> },
+  <span class="k">"verificacao"</span>: {
+    <span class="k">"conforme"</span>: <span class="n">false</span>,
+    <span class="k">"situacao"</span>: <span class="s">"Não conforme"</span>,
+    <span class="k">"regra"</span>: <span class="s">"Inclinação acima de 8,33 % (1:12): não conforme"</span>,
+    <span class="k">"explicacao"</span>: <span class="s">"Com 10,00 %, a rampa passa da inclinação máxima admitida."</span>,
+    <span class="k">"ajuste"</span>: <span class="s">"Use inclinação de até 6,25 % (1:16), com comprimento de pelo menos 19,20 m, ou divida o desnível em 2 segmentos de até 0,80 m a 8,33 %, com patamares entre eles."</span>
+  }
+}</code></pre>
+        <p>Erro de validação, com status 422:</p>
+<pre><code>{ <span class="k">"ok"</span>: <span class="n">false</span>, <span class="k">"erros"</span>: { <span class="k">"comprimento"</span>: <span class="s">"O comprimento precisa ser maior que zero."</span> } }</code></pre>
+      </section>
+
+      <section id="codigo" aria-labelledby="titulo-codigo">
+        <h2 id="titulo-codigo">Código e testes</h2>
+        <p>Para uma explicação de cada tecnologia, com analogias e trechos do código, veja o <a href="tecnologias.html">guia das tecnologias</a>.</p>
+        <p>Python 3.11 ou mais recente, Flask e Jinja2 no servidor; HTML, CSS e JavaScript puro no navegador, sem frameworks e sem etapa de build. A única dependência de produção é o Flask, com versão fixada.</p>
+<pre><code>app/
+  calculos/   indices.py, rampa.py, constantes.py, numeros.py  <span class="s"># puros, sem Flask</span>
+  rotas.py    páginas e endpoints JSON
+  templates/  base.html, indices.html, rampa.html
+  static/     css/estilo.css, js/comum.js, indices.js, rampa.js
+tests/        test_indices.py, test_rampa.py, test_api.py, test_paginas.py
+docs/         esta página e as capturas</code></pre>
+        <p>Os testes com pytest cobrem as fórmulas, a leitura de vírgula e ponto, as validações com suas mensagens, as fronteiras exatas da norma (5 %, 6,25 %, 8,33 % e 1:12) e os quatro códigos de resposta da API.</p>
+<pre><code>python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+pytest          <span class="s"># roda a suíte</span>
+python run.py   <span class="s"># abre em http://127.0.0.1:5000</span></code></pre>
+      </section>
+
+      <section id="aviso" aria-labelledby="titulo-aviso">
+        <h2 id="titulo-aviso">Limites legais e NBR 9050</h2>
+        <div class="aviso">
+          <p><strong>O arq-calc é uma ferramenta de apoio, não um parecer técnico.</strong></p>
+          <p>Os limites de ocupação, aproveitamento e permeabilidade variam por zona e município, por isso a calculadora não traz nenhum valor pronto: você informa os da lei que se aplica ao lote.</p>
+          <p>Os limites de rampa ficam em <code>app/calculos/constantes.py</code> e precisam ser conferidos na versão vigente da ABNT NBR 9050 antes de qualquer uso real. A verificação considera um segmento e não cobre patamares, largura, corrimãos nem regras para reformas.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="rodape">
+    <p>arq-calc. Código aberto sob licença MIT.</p>
+  </footer>
+</body>
+</html>

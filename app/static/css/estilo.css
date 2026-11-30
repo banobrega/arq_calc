@@ -1,0 +1,904 @@
+/* arq-calc: estilo da interface
+   Conceito: prancha técnica sobre papel vegetal. Só tema claro, por pedido do cliente.
+   Escala tipográfica 1,25 a partir de 16 px. */
+
+:root {
+  color-scheme: light only;
+
+  /* Paleta */
+  --vegetal: #EAEFEF;      /* fundo geral */
+  --prancha: #FBFCFB;      /* folha, campos */
+  --heliografico: #28679A; /* interação e linhas da rampa */
+  --heliografico-claro: #DCE8F2;
+  --permeavel: #3E7A4C;    /* vegetação, conforme */
+  --permeavel-claro: #E3EEE5;
+  --correcao: #B0263C;     /* não conforme, erros */
+  --correcao-claro: #F7E4E7;
+  --grafite: #24364A;      /* texto principal */
+  --cota: #566878;         /* texto secundário, linhas de cota */
+  --linha: #B9C5CC;        /* molduras finas */
+
+  /* Tipografia */
+  --fonte-texto: "Barlow", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --fonte-tecnica: "Barlow Semi Condensed", "Arial Narrow", "Barlow", sans-serif;
+  --t-1: 0.8rem;    /* 12,8 */
+  --t0: 1rem;       /* 16 */
+  --t1: 1.25rem;    /* 20 */
+  --t2: 1.5625rem;  /* 25 */
+  --t3: 1.953rem;   /* 31,25 */
+
+  /* Espaços */
+  --e1: 0.25rem;
+  --e2: 0.5rem;
+  --e3: 1rem;
+  --e4: 1.5rem;
+  --e5: 2.5rem;
+  --e6: 4rem;
+
+  --raio: 3px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--vegetal);
+  color: var(--grafite);
+  font-family: var(--fonte-texto);
+  font-size: var(--t0);
+  line-height: 1.5;
+  font-variant-numeric: lining-nums;
+}
+
+h1,
+h2,
+legend {
+  font-family: var(--fonte-tecnica);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+h1 {
+  margin: 0 0 var(--e2);
+  font-size: var(--t3);
+  letter-spacing: -0.005em;
+}
+
+h2 {
+  margin: 0 0 var(--e3);
+  font-size: var(--t1);
+}
+
+p {
+  margin: 0;
+  max-width: 64ch;
+}
+
+a {
+  color: var(--heliografico);
+  text-underline-offset: 0.18em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--heliografico);
+  outline-offset: 2px;
+}
+
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.pular {
+  position: absolute;
+  left: var(--e3);
+  top: -3rem;
+  padding: var(--e2) var(--e3);
+  background: var(--prancha);
+  border: 1px solid var(--heliografico);
+  z-index: 10;
+}
+
+.pular:focus {
+  top: var(--e2);
+}
+
+/* ------------------------------------------------------------ topo e rodapé */
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e2) var(--e5);
+  padding: var(--e3) clamp(var(--e3), 4vw, var(--e5));
+  border-bottom: 1px solid var(--linha);
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e2);
+  color: var(--grafite);
+  font-family: var(--fonte-tecnica);
+  font-size: var(--t1);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.marca-simbolo {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.marca-simbolo rect {
+  fill: var(--prancha);
+  stroke: var(--grafite);
+  stroke-width: 2;
+}
+
+.marca-simbolo path {
+  fill: var(--heliografico-claro);
+  stroke: var(--heliografico);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.navegacao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e1) var(--e4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navegacao a {
+  display: inline-block;
+  padding: var(--e1) 0;
+  color: var(--cota);
+  font-weight: 500;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+
+.navegacao a:hover {
+  color: var(--grafite);
+}
+
+.navegacao a[aria-current="page"] {
+  color: var(--grafite);
+  border-bottom-color: var(--heliografico);
+}
+
+.rodape p {
+  max-width: none;
+}
+
+.rodape {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e1) var(--e4);
+  margin-top: var(--e6);
+  padding: var(--e4) clamp(var(--e3), 4vw, var(--e5));
+  border-top: 1px solid var(--linha);
+  color: var(--cota);
+  font-size: var(--t-1);
+}
+
+/* ------------------------------------------------------------ página */
+
+main {
+  padding: var(--e5) clamp(var(--e3), 4vw, var(--e5)) 0;
+  max-width: 82rem;
+}
+
+.abertura {
+  margin-bottom: var(--e5);
+}
+
+.abertura p {
+  color: var(--cota);
+  font-size: var(--t1);
+  line-height: 1.45;
+  max-width: 58ch;
+}
+
+.bancada {
+  display: grid;
+  grid-template-columns: minmax(16rem, 21rem) minmax(0, 1fr);
+  gap: var(--e5);
+  align-items: start;
+}
+
+/* ------------------------------------------------------------ formulário */
+
+.entradas fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.entradas legend {
+  margin-bottom: var(--e3);
+  padding: 0;
+  font-size: var(--t1);
+}
+
+.campo {
+  margin-bottom: var(--e4);
+}
+
+.campo[hidden] {
+  display: none;
+}
+
+.campo label {
+  display: block;
+  margin-bottom: var(--e1);
+  font-weight: 500;
+}
+
+.entrada-com-unidade {
+  position: relative;
+}
+
+.entrada-com-unidade input {
+  width: 100%;
+  padding: 0.55rem 2.75rem 0.55rem 0.75rem;
+  border: 1px solid var(--cota);
+  border-radius: var(--raio);
+  background: var(--prancha);
+  color: var(--grafite);
+  font: inherit;
+  font-size: var(--t1);
+  font-variant-numeric: tabular-nums;
+}
+
+.entrada-com-unidade input:hover {
+  border-color: var(--grafite);
+}
+
+.entrada-com-unidade input:focus-visible {
+  border-color: var(--heliografico);
+  outline-offset: 1px;
+}
+
+.entrada-com-unidade input[aria-invalid="true"] {
+  border-color: var(--correcao);
+  box-shadow: inset 3px 0 0 var(--correcao);
+}
+
+.unidade {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--cota);
+  pointer-events: none;
+}
+
+.ajuda {
+  margin-top: var(--e1);
+  color: var(--cota);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.erro {
+  margin-top: var(--e1);
+  color: var(--correcao);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.erro:empty {
+  display: none;
+}
+
+
+
+.limites .opcional {
+  color: var(--cota);
+  font-family: var(--fonte-texto);
+  font-size: var(--t0);
+  font-weight: 400;
+}
+
+.limites > .ajuda {
+  margin: var(--e2) 0 var(--e4);
+}
+
+/* Seletor de modo da rampa */
+.seletor {
+  margin-bottom: var(--e4) !important;
+}
+
+.segmentos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--cota);
+  border-radius: var(--raio);
+  overflow: hidden;
+  background: var(--prancha);
+}
+
+.segmentos input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segmentos label {
+  padding: 0.6rem 0.25rem;
+  text-align: center;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--cota);
+}
+
+.segmentos label + input + label {
+  border-left: 1px solid var(--linha);
+}
+
+.segmentos input:checked + label {
+  background: var(--heliografico-claro);
+  color: var(--grafite);
+  box-shadow: inset 0 -3px 0 var(--heliografico);
+}
+
+.segmentos input:focus-visible + label {
+  outline: 2px solid var(--heliografico);
+  outline-offset: -4px;
+}
+
+/* ------------------------------------------------------------ prancha */
+
+.prancha {
+  position: relative;
+  background: var(--prancha);
+  border: 1px solid var(--linha);
+  /* margens de prancha: a esquerda maior, como a faixa de encadernação */
+  padding: var(--e4) var(--e4) var(--e4) var(--e5);
+}
+
+.prancha::before {
+  content: "";
+  position: absolute;
+  inset: var(--e2) var(--e2) var(--e2) var(--e4);
+  border: 1px solid var(--cota);
+  pointer-events: none;
+  animation: moldura 900ms cubic-bezier(.6, 0, .2, 1) both;
+}
+
+@keyframes moldura {
+  from { clip-path: polygon(0 0, 0 0, 0 0, 0 0); }
+  50%  { clip-path: polygon(0 0, 100% 0, 100% 0, 0 100%); }
+  to   { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+}
+
+.desenho {
+  margin: 0;
+}
+
+.desenho svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e1) var(--e4);
+  margin: var(--e3) 0 var(--e4);
+  color: var(--cota);
+  font-size: 0.9rem;
+}
+
+.item-legenda {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e2);
+}
+
+.item-legenda svg {
+  width: 1.5rem;
+  height: 1rem;
+  border: 1px solid var(--linha);
+  background: var(--prancha);
+}
+
+/* Carimbo: quadro de resultados no canto inferior direito da prancha */
+.carimbo {
+  margin-left: auto;
+  width: min(100%, 34rem);
+  border-collapse: collapse;
+  border: 1.5px solid var(--grafite);
+  font-family: var(--fonte-tecnica);
+  font-variant-numeric: tabular-nums;
+}
+
+.carimbo caption {
+  caption-side: top;
+  padding: var(--e2) var(--e3);
+  border: 1.5px solid var(--grafite);
+  border-bottom: 0;
+  text-align: left;
+  font-weight: 600;
+}
+
+.sem-escala {
+  float: right;
+  margin-left: var(--e3);
+  color: var(--cota);
+  font-weight: 500;
+}
+
+.carimbo th,
+.carimbo td {
+  border: 1px solid var(--cota);
+  padding: var(--e2) var(--e3);
+  text-align: left;
+  vertical-align: top;
+}
+
+.carimbo th {
+  color: var(--cota);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.carimbo .valores td {
+  height: 4.6rem;
+}
+
+.carimbo .valor {
+  display: block;
+  white-space: nowrap;
+  font-size: var(--t2);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.carimbo .limite {
+  display: block;
+  margin-top: var(--e1);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.carimbo .limite.dentro {
+  color: var(--permeavel);
+}
+
+.carimbo .limite.fora {
+  color: var(--correcao);
+}
+
+.rodape-carimbo td {
+  color: var(--cota);
+  font-size: 0.9rem;
+}
+
+.rodape-carimbo strong {
+  display: block;
+  white-space: nowrap;
+  color: var(--grafite);
+  font-size: var(--t0);
+  font-weight: 600;
+}
+
+.rodape-carimbo strong.conforme {
+  color: var(--permeavel);
+}
+
+.rodape-carimbo strong.nao-conforme {
+  color: var(--correcao);
+}
+
+/* Valor recém-atualizado: resposta à digitação */
+.atualizado {
+  animation: marca-atualizado 600ms ease-out;
+}
+
+@keyframes marca-atualizado {
+  from { background-color: var(--heliografico-claro); }
+  to   { background-color: transparent; }
+}
+
+/* ------------------------------------------------------------ situação */
+
+.situacao {
+  margin-top: var(--e5);
+  max-width: 46rem;
+}
+
+.situacao .vazio {
+  color: var(--cota);
+}
+
+.linha-situacao {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  gap: var(--e1) var(--e4);
+  padding: var(--e3) 0;
+  border-top: 1px solid var(--linha);
+}
+
+.linha-situacao:last-child {
+  border-bottom: 1px solid var(--linha);
+}
+
+.linha-situacao dt {
+  font-weight: 600;
+}
+
+.linha-situacao dd {
+  margin: 0;
+}
+
+.selo {
+  display: inline-block;
+  margin-bottom: var(--e1);
+  padding: 0.05rem 0.5rem;
+  border-radius: var(--raio);
+  font-family: var(--fonte-tecnica);
+  font-size: var(--t0);
+  font-weight: 600;
+}
+
+.selo.conforme {
+  background: var(--permeavel-claro);
+  color: #2F5E3A;
+}
+
+.selo.nao-conforme {
+  background: var(--correcao-claro);
+  color: var(--correcao);
+}
+
+.aviso {
+  margin-top: var(--e3);
+  padding: var(--e3);
+  border-left: 3px solid var(--heliografico);
+  background: var(--heliografico-claro);
+}
+
+.situacao dl {
+  margin: 0;
+}
+
+/* ------------------------------------------------------------ desenhos (SVG) */
+
+.h-corte {
+  stroke: var(--heliografico);
+  stroke-width: 1;
+  opacity: 0.45;
+}
+
+.amostra-referencia {
+  stroke: var(--cota);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.amostra-calculado {
+  stroke: var(--heliografico);
+  stroke-width: 3;
+}
+
+.d-lote-vazio {
+  fill: none;
+  stroke: var(--cota);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+}
+
+.d-texto,
+.d-texto-sec {
+  paint-order: stroke;
+  stroke: var(--prancha);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.d-texto {
+  fill: var(--grafite);
+  font-family: var(--fonte-tecnica);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.d-texto-sec {
+  fill: var(--cota);
+  font-family: var(--fonte-tecnica);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.d-texto-calc {
+  fill: var(--heliografico);
+}
+
+.d-texto-vazio {
+  fill: var(--cota);
+  font-family: var(--fonte-texto);
+  font-size: 16px;
+}
+
+.d-solo {
+  stroke: var(--grafite);
+  stroke-width: 1.5;
+}
+
+.d-rampa-piso {
+  fill: none;
+  stroke: var(--heliografico);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.d-rampa-piso.nao-conforme {
+  stroke: var(--correcao);
+}
+
+.d-rampa-contorno {
+  fill: none;
+  stroke: var(--grafite);
+  stroke-width: 1.2;
+}
+
+.d-referencia {
+  stroke: var(--cota);
+  stroke-width: 1;
+  stroke-dasharray: 5 4;
+}
+
+.d-referencia-max {
+  stroke: var(--correcao);
+  opacity: 0.8;
+}
+
+.d-cota {
+  stroke: var(--cota);
+  stroke-width: 1;
+}
+
+.d-cota-calc {
+  stroke: var(--heliografico);
+  stroke-width: 1.6;
+}
+
+.d-arco {
+  fill: none;
+  stroke: var(--cota);
+  stroke-width: 1;
+}
+
+
+/* ------------------------------------------------------------ índices numa tela só
+   Alvo: notebook Full HD com o Windows em 125 % (área útil de cerca de
+   1536 × 730 px no navegador). Áreas e limites ficam lado a lado; o quadro
+   e a situação de cada índice ocupam a prancha à direita. */
+
+.pagina-indices .topo {
+  padding-top: var(--e2);
+  padding-bottom: var(--e2);
+}
+
+.pagina-indices main {
+  max-width: 100rem;
+  padding-top: var(--e4);
+}
+
+.pagina-indices .abertura {
+  margin-bottom: var(--e3);
+}
+
+.pagina-indices .abertura h1 {
+  margin-bottom: var(--e1);
+}
+
+.pagina-indices .abertura p {
+  font-size: var(--t0);
+  max-width: none;
+}
+
+.pagina-indices .bancada {
+  grid-template-columns: minmax(0, 42rem) minmax(0, 1fr);
+  gap: var(--e5);
+}
+
+.pagina-indices .entradas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--e4);
+  align-items: start;
+}
+
+.pagina-indices .entradas legend {
+  margin-bottom: var(--e2);
+}
+
+.pagina-indices .campo {
+  margin-bottom: 0.75rem;
+}
+
+.pagina-indices .entrada-com-unidade input {
+  padding-top: 0.45rem;
+  padding-bottom: 0.45rem;
+  font-size: 1.125rem;
+}
+
+.pagina-indices .limites {
+  padding-left: var(--e4);
+  border-left: 1px solid var(--linha);
+}
+
+.pagina-indices .limites > .ajuda {
+  margin: 0 0 var(--e3);
+}
+
+.pagina-indices .prancha {
+  padding: var(--e3) var(--e4) var(--e3) var(--e5);
+}
+
+.pagina-indices .carimbo .valores td {
+  height: auto;
+}
+
+.pagina-indices .carimbo {
+  width: 100%;
+  margin: 0;
+}
+
+.pagina-indices .situacao {
+  margin-top: var(--e3);
+  max-width: none;
+}
+
+.pagina-indices .situacao h2 {
+  margin-bottom: var(--e2);
+  font-size: var(--t1);
+}
+
+.pagina-indices .linha-situacao {
+  grid-template-columns: 14rem 1fr;
+  padding: var(--e2) 0;
+}
+
+.pagina-indices .aviso {
+  margin-top: var(--e2);
+  padding: var(--e2) var(--e3);
+}
+
+.pagina-indices .rodape {
+  margin-top: var(--e3);
+  padding-top: var(--e2);
+  padding-bottom: var(--e2);
+}
+
+/* ------------------------------------------------------------ responsivo */
+
+@media (max-width: 860px) {
+  .bancada {
+    grid-template-columns: 1fr;
+    gap: var(--e4);
+  }
+
+  .entradas {
+    max-width: 32rem;
+  }
+
+  .prancha {
+    padding: var(--e3) var(--e3) var(--e3) var(--e4);
+  }
+
+  .prancha::before {
+    inset: var(--e1) var(--e1) var(--e1) var(--e3);
+  }
+}
+
+@media (max-width: 860px) {
+  .pagina-indices .bancada {
+    grid-template-columns: 1fr;
+  }
+
+  .pagina-indices .entradas {
+    max-width: 40rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .pagina-indices .entradas {
+    grid-template-columns: 1fr;
+  }
+
+  .pagina-indices .limites {
+    padding-left: 0;
+    border-left: 0;
+    padding-top: var(--e3);
+    border-top: 1px solid var(--linha);
+  }
+
+  .pagina-indices .linha-situacao {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  h1 {
+    font-size: var(--t2);
+  }
+
+  .abertura p {
+    font-size: var(--t0);
+  }
+
+  .carimbo th,
+  .carimbo td {
+    padding: var(--e1) var(--e2);
+  }
+
+  .carimbo .valor {
+    font-size: var(--t1);
+  }
+
+  .linha-situacao {
+    grid-template-columns: 1fr;
+  }
+
+  /* O desenho encolhe com a tela; a letra cresce em unidades do SVG para
+     continuar legível (cerca de 12 px na tela). */
+  .d-texto { font-size: 25px; }
+  .d-texto-sec { font-size: 22px; }
+  .d-texto-vazio { font-size: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.d-valor {
+  display: inline-block;
+  margin-top: var(--e1);
+  color: var(--cota);
+  font-family: var(--fonte-tecnica);
+  font-size: var(--t1);
+  font-variant-numeric: tabular-nums;
+}
+
+.mensagem {
+  display: block;
+  padding-left: var(--e3);
+  border-left: 3px solid;
+}
+
+.mensagem.dentro {
+  border-color: var(--permeavel);
+}
+
+.mensagem.fora {
+  border-color: var(--correcao);
+}

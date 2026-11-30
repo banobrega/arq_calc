@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block titulo %}Rampa{% endblock %}
+{% block descricao %}Calcule inclinação, comprimento ou altura de uma rampa e confira a conformidade com a NBR 9050.{% endblock %}
+
+{% block conteudo %}
+<div class="abertura">
+  <h1>Rampa</h1>
+  <p>Escolha o que você quer descobrir, informe os outros dois valores e veja a rampa em corte, com a verificação da NBR 9050 para um segmento.</p>
+</div>
+
+<div class="bancada">
+  <form class="entradas" id="form-rampa" novalidate>
+    <fieldset class="seletor">
+      <legend>O que você quer descobrir?</legend>
+      <div class="segmentos">
+        <input type="radio" id="modo-inclinacao" name="modo" value="inclinacao" checked>
+        <label for="modo-inclinacao">Inclinação</label>
+        <input type="radio" id="modo-comprimento" name="modo" value="comprimento">
+        <label for="modo-comprimento">Comprimento</label>
+        <input type="radio" id="modo-altura" name="modo" value="altura">
+        <label for="modo-altura">Altura</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend class="visualmente-oculto">Valores conhecidos</legend>
+
+      <div class="campo" data-campo="inclinacao">
+        <label for="inclinacao">Inclinação</label>
+        <div class="entrada-com-unidade">
+          <input id="inclinacao" name="inclinacao" type="text" inputmode="decimal" autocomplete="off" aria-describedby="erro-inclinacao">
+          <span class="unidade" aria-hidden="true">%</span>
+        </div>
+        <p class="erro" id="erro-inclinacao"></p>
+      </div>
+
+      <div class="campo" data-campo="comprimento">
+        <label for="comprimento">Comprimento</label>
+        <div class="entrada-com-unidade">
+          <input id="comprimento" name="comprimento" type="text" inputmode="decimal" autocomplete="off" aria-describedby="ajuda-comprimento erro-comprimento">
+          <span class="unidade" aria-hidden="true">m</span>
+        </div>
+        <p class="ajuda" id="ajuda-comprimento">A projeção horizontal da rampa, medida em planta.</p>
+        <p class="erro" id="erro-comprimento"></p>
+      </div>
+
+      <div class="campo" data-campo="altura">
+        <label for="altura">Altura</label>
+        <div class="entrada-com-unidade">
+          <input id="altura" name="altura" type="text" inputmode="decimal" autocomplete="off" aria-describedby="ajuda-altura erro-altura">
+          <span class="unidade" aria-hidden="true">m</span>
+        </div>
+        <p class="ajuda" id="ajuda-altura">O desnível que a rampa vence, do piso de baixo ao de cima.</p>
+        <p class="erro" id="erro-altura"></p>
+      </div>
+    </fieldset>
+  </form>
+
+  <section class="prancha" aria-labelledby="titulo-prancha-rampa">
+    <h2 class="visualmente-oculto" id="titulo-prancha-rampa">Corte da rampa e resultados</h2>
+    <figure class="desenho">
+      <svg id="desenho-rampa" viewBox="0 0 640 360" role="img" aria-labelledby="desc-rampa"
+           data-referencias='[{% for r in referencias %}{"valor": {{ r }}, "texto": "{{ r|br }} %"}{% if not loop.last %},{% endif %}{% endfor %}]'
+           data-maxima="{{ inclinacao_maxima }}">
+        <title id="desc-rampa">Corte esquemático da rampa com cotas de comprimento e altura e linhas de referência da NBR 9050</title>
+        <defs>
+          <pattern id="hachura-corte" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="8" class="h-corte" />
+          </pattern>
+        </defs>
+        <g id="rampa-camadas"></g>
+      </svg>
+      <figcaption class="legenda">
+        <span class="item-legenda"><svg viewBox="0 0 24 14" aria-hidden="true"><line x1="0" y1="7" x2="24" y2="7" class="amostra-referencia"/></svg>Limites da NBR 9050, a partir do pé da rampa</span>
+        <span class="item-legenda"><svg viewBox="0 0 24 14" aria-hidden="true"><line x1="0" y1="7" x2="24" y2="7" class="amostra-calculado"/></svg>Valor calculado</span>
+      </figcaption>
+    </figure>
+
+    <table class="carimbo" id="carimbo-rampa">
+      <caption>Quadro da rampa <span class="sem-escala">Proporção real</span></caption>
+      <thead>
+        <tr>
+          <th scope="col">Inclinação</th>
+          <th scope="col">Razão</th>
+          <th scope="col">Ângulo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="valores">
+          <td><span class="valor" data-saida="inclinacao">—</span></td>
+          <td><span class="valor" data-saida="razao">—</span></td>
+          <td><span class="valor" data-saida="graus">—</span></td>
+        </tr>
+        <tr class="rodape-carimbo">
+          <td>Comprimento <strong data-saida="comprimento">—</strong></td>
+          <td>Altura <strong data-saida="altura">—</strong></td>
+          <td>NBR 9050 <strong data-saida="situacao">—</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<section class="situacao" aria-labelledby="titulo-situacao">
+  <h2 id="titulo-situacao">Verificação NBR 9050</h2>
+  <div id="situacao-rampa" aria-live="polite">
+    <p class="vazio">Informe dois valores para calcular o terceiro e verificar a rampa.</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/rampa.js') }}"></script>
+{% endblock %}

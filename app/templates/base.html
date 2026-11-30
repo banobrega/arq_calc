@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light only">
+  <title>{% block titulo %}{% endblock %} | arq-calc</title>
+  <meta name="description" content="{% block descricao %}Calculadoras para arquitetos e estudantes de arquitetura.{% endblock %}">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' fill='%23FBFCFB' stroke='%2324364A' stroke-width='2'/%3E%3Cpath d='M7 25 L25 25 L25 13 Z' fill='%23DCE8F2' stroke='%2328679A' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+<body class="{% block classe_pagina %}{% endblock %}">
+  <a class="pular" href="#conteudo">Pular para a calculadora</a>
+  <header class="topo">
+    <a class="marca" href="{{ url_for('principal.pagina_indices') }}">
+      <svg class="marca-simbolo" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="3" y="3" width="26" height="26" />
+        <path d="M7 25 L25 25 L25 13 Z" />
+      </svg>
+      arq-calc
+    </a>
+    <nav aria-label="Calculadoras">
+      <ul class="navegacao">
+        <li><a href="{{ url_for('principal.pagina_indices') }}" {% if pagina == 'indices' %}aria-current="page"{% endif %}>Índices urbanísticos</a></li>
+        <li><a href="{{ url_for('principal.pagina_rampa') }}" {% if pagina == 'rampa' %}aria-current="page"{% endif %}>Rampa</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="conteudo">
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <footer class="rodape">
+    <p>Ferramenta de apoio ao projeto. Confira os parâmetros na lei do seu município e na versão vigente da ABNT NBR 9050 antes de aprovar qualquer projeto.</p>
+    <p>Código aberto sob licença MIT.</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/comum.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

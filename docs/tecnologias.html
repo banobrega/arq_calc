@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light only">
+  <title>As tecnologias do arq-calc</title>
+  <meta name="description" content="Guia visual das tecnologias usadas no arq-calc: o que cada uma faz, onde fica no projeto e como as peças conversam.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' fill='%23FBFCFB' stroke='%2324364A' stroke-width='2'/%3E%3Cpath d='M7 25 L25 25 L25 13 Z' fill='%23DCE8F2' stroke='%2328679A' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    /* Mesmos tokens do arq-calc. Só tema claro, inclusive nos blocos de código. */
+    :root {
+      color-scheme: light only;
+      --vegetal: #EAEFEF;
+      --prancha: #FBFCFB;
+      --heliografico: #28679A;
+      --heliografico-claro: #DCE8F2;
+      --permeavel: #3E7A4C;
+      --permeavel-claro: #E3EEE5;
+      --correcao: #B0263C;
+      --grafite: #24364A;
+      --cota: #566878;
+      --linha: #B9C5CC;
+      --codigo: #F2F5F5;
+      --ocre: #8A5A14;
+      --ocre-claro: #F4EAD8;
+      --fonte-texto: "Barlow", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      --fonte-tecnica: "Barlow Semi Condensed", "Arial Narrow", "Barlow", sans-serif;
+      --fonte-codigo: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --e1: .25rem; --e2: .5rem; --e3: 1rem; --e4: 1.5rem; --e5: 2.5rem; --e6: 4rem;
+      --raio: 3px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--vegetal); color: var(--grafite); font-family: var(--fonte-texto); font-size: 1.0625rem; line-height: 1.6; }
+    h1, h2, h3 { font-family: var(--fonte-tecnica); font-weight: 600; line-height: 1.15; }
+    h1 { margin: 0 0 var(--e3); font-size: 2.441rem; letter-spacing: -.01em; }
+    h2 { margin: 0 0 var(--e3); font-size: 1.953rem; }
+    h3 { margin: var(--e5) 0 var(--e2); font-size: 1.25rem; }
+    p, ul, ol { margin: 0 0 var(--e3); max-width: 66ch; }
+    li + li { margin-top: var(--e1); }
+    a { color: var(--heliografico); text-underline-offset: .18em; }
+    :focus-visible { outline: 2px solid var(--heliografico); outline-offset: 2px; }
+    code { font-family: var(--fonte-codigo); font-size: .88em; background: var(--codigo); border: 1px solid var(--linha); border-radius: var(--raio); padding: 0 .3em; }
+    pre { margin: 0 0 var(--e3); padding: var(--e3); overflow-x: auto; background: var(--codigo); border: 1px solid var(--linha); border-left: 3px solid var(--heliografico); border-radius: var(--raio); font-size: .88rem; line-height: 1.55; max-width: 46rem; }
+    pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+    .com { color: var(--cota); font-style: italic; }
+    .s { color: #2F5E3A; }
+    .kw { color: var(--heliografico); }
+
+    /* topo */
+    .topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e2) var(--e5); padding: var(--e3) clamp(var(--e3), 4vw, var(--e5)); border-bottom: 1px solid var(--linha); }
+    .marca { display: inline-flex; align-items: center; gap: var(--e2); color: var(--grafite); font-family: var(--fonte-tecnica); font-size: 1.25rem; font-weight: 600; text-decoration: none; }
+    .marca svg { width: 1.5rem; height: 1.5rem; }
+    .marca rect { fill: var(--prancha); stroke: var(--grafite); stroke-width: 2; }
+    .marca path { fill: var(--heliografico-claro); stroke: var(--heliografico); stroke-width: 2; stroke-linejoin: round; }
+    .topo nav a { color: var(--cota); }
+
+    /* estrutura */
+    .pagina { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: var(--e5); padding: var(--e5) clamp(var(--e3), 4vw, var(--e5)) 0; max-width: 84rem; }
+    .sumario { position: sticky; top: var(--e4); align-self: start; font-size: .95rem; }
+    .sumario h2 { font-size: 1rem; margin-bottom: var(--e2); color: var(--cota); font-weight: 500; }
+    .sumario ol { list-style: none; margin: 0 0 var(--e3); padding: 0; border-left: 1px solid var(--linha); }
+    .sumario li + li { margin-top: 0; }
+    .sumario a { display: block; padding: .28rem 0 .28rem var(--e3); color: var(--cota); text-decoration: none; margin-left: -1px; border-left: 2px solid transparent; }
+    .sumario a:hover { color: var(--grafite); border-left-color: var(--heliografico); }
+    .sumario .sub a { padding-left: var(--e4); font-size: .9rem; }
+    .conteudo > section { padding: var(--e5) 0; border-top: 1px solid var(--linha); }
+    .conteudo > section:first-child { border-top: 0; padding-top: 0; }
+    .introducao p { font-size: 1.25rem; line-height: 1.5; color: var(--cota); max-width: 54ch; }
+
+    /* diagramas */
+    .diagrama { margin: var(--e4) 0; max-width: 64rem; overflow-x: auto; background: var(--prancha); border: 1px solid var(--linha); padding: var(--e3); }
+    .diagrama svg { display: block; width: 100%; height: auto; min-width: 44rem; }
+    .dica-rolagem { display: none; margin: var(--e3) 0 calc(var(--e3) * -1); color: var(--cota); font-size: .9rem; }
+    .diagrama + .legenda-diagrama { margin-top: calc(var(--e3) * -1); color: var(--cota); font-size: .95rem; }
+    .d-caixa { fill: var(--prancha); stroke: var(--grafite); stroke-width: 1.3; }
+    .d-caixa-nav { fill: var(--permeavel-claro); stroke: var(--permeavel); stroke-width: 1.5; }
+    .d-caixa-srv { fill: var(--codigo); stroke: var(--grafite); stroke-width: 1.5; }
+    .d-caixa-py { fill: var(--heliografico-claro); stroke: var(--heliografico); stroke-width: 1.5; }
+    .d-caixa-ferr { fill: var(--ocre-claro); stroke: var(--ocre); stroke-width: 1.2; }
+    .d-chip { fill: var(--prancha); stroke: var(--linha); }
+    .d-t1 { font-family: var(--fonte-tecnica); font-size: 17px; font-weight: 600; fill: var(--grafite); }
+    .d-t2 { font-family: var(--fonte-tecnica); font-size: 14.5px; font-weight: 600; fill: var(--grafite); }
+    .d-t3 { font-family: var(--fonte-texto); font-size: 12.5px; fill: var(--cota); }
+    .d-tcod { font-family: var(--fonte-codigo); font-size: 11.5px; fill: var(--grafite); }
+    .d-num { font-family: var(--fonte-tecnica); font-size: 13px; font-weight: 600; fill: var(--prancha); }
+    .d-bola { fill: var(--heliografico); }
+    .d-seta { stroke: var(--grafite); stroke-width: 1.3; fill: none; marker-end: url(#seta); }
+    .d-seta-volta { stroke: var(--heliografico); stroke-width: 1.3; fill: none; stroke-dasharray: 5 3; marker-end: url(#seta-azul); }
+    .d-vida { stroke: var(--linha); stroke-width: 1.2; stroke-dasharray: 4 4; }
+
+    /* fichas das tecnologias */
+    .ficha { margin-top: var(--e5); padding-top: var(--e4); border-top: 1px dashed var(--linha); max-width: 58rem; }
+    .ficha:first-of-type { border-top: 0; padding-top: 0; }
+    .ficha h3 { margin-top: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--e2) var(--e3); font-size: 1.5625rem; }
+    .camada { font-family: var(--fonte-texto); font-size: .85rem; font-weight: 500; padding: .05rem .5rem; border-radius: var(--raio); border: 1px solid; }
+    .camada.nav { color: #2F5E3A; background: var(--permeavel-claro); border-color: #A9C8B0; }
+    .camada.srv { color: var(--grafite); background: var(--codigo); border-color: var(--linha); }
+    .camada.py { color: #1F527C; background: var(--heliografico-claro); border-color: #A8C3DA; }
+    .camada.ferr { color: var(--ocre); background: var(--ocre-claro); border-color: #DCC59D; }
+    .resumo-ficha { font-size: 1.125rem; }
+    .carimbo { border-collapse: collapse; margin: var(--e3) 0 var(--e4); font-size: .95rem; border: 1.5px solid var(--grafite); max-width: 46rem; width: 100%; }
+    .carimbo th, .carimbo td { border: 1px solid var(--cota); padding: var(--e2) var(--e3); text-align: left; vertical-align: top; }
+    .carimbo th { width: 9.5rem; color: var(--cota); font-family: var(--fonte-tecnica); font-weight: 500; }
+    .analogia { max-width: 46rem; margin: 0 0 var(--e3); padding: var(--e2) var(--e3); border-left: 3px solid var(--permeavel); background: var(--prancha); }
+    .rotulo-codigo { margin: var(--e3) 0 var(--e1); font-size: .9rem; color: var(--cota); }
+    .rotulo-codigo code { font-size: .85rem; }
+
+    /* demonstração de debounce */
+    .demo { max-width: 46rem; margin: var(--e3) 0 var(--e4); padding: var(--e3) var(--e4); background: var(--prancha); border: 1px solid var(--linha); }
+    .demo label { display: block; font-weight: 500; margin-bottom: var(--e1); }
+    .demo input { width: 100%; max-width: 20rem; padding: .5rem .75rem; border: 1px solid var(--cota); border-radius: var(--raio); background: var(--prancha); color: var(--grafite); font: inherit; font-size: 1.125rem; }
+    .linha-tempo { position: relative; height: 4.2rem; margin: var(--e3) 0 var(--e2); border-bottom: 1px solid var(--grafite); }
+    .linha-tempo .faixa { position: absolute; left: 0; font-size: .8rem; color: var(--cota); }
+    .linha-tempo .faixa.teclas { top: 0; }
+    .linha-tempo .faixa.pedidos { top: 2.1rem; }
+    .marca-tecla, .marca-pedido { position: absolute; width: 2px; transform: translateX(-1px); }
+    .marca-tecla { top: 1.1rem; height: .8rem; background: var(--cota); }
+    .marca-pedido { top: 3.1rem; height: 1.1rem; background: var(--heliografico); width: 4px; }
+    .contadores { font-family: var(--fonte-tecnica); font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+    .contadores strong { color: var(--heliografico); }
+
+    /* quadros e tabelas */
+    .tabela-rolagem { overflow-x: auto; max-width: 52rem; margin-bottom: var(--e4); }
+    table.lista { width: 100%; border-collapse: collapse; }
+    table.lista th, table.lista td { padding: var(--e2) var(--e3); border-bottom: 1px solid var(--linha); text-align: left; vertical-align: top; }
+    table.lista thead th { border-bottom: 1.5px solid var(--grafite); font-family: var(--fonte-tecnica); font-weight: 600; }
+
+    .arvore { list-style: none; padding: 0; margin: var(--e3) 0; font-family: var(--fonte-codigo); font-size: .9rem; max-width: 52rem; background: var(--prancha); border: 1px solid var(--linha); padding: var(--e3); }
+    .arvore li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--e1) var(--e3); padding: .2rem 0; margin: 0; }
+    .arvore li + li { border-top: 1px dotted var(--linha); }
+    .arvore .nome { min-width: 15rem; }
+    .arvore .n1 { padding-left: 1.25rem; }
+    .arvore .n2 { padding-left: 2.5rem; }
+    .arvore .n1 .nome { min-width: 13.75rem; }
+    .arvore .n2 .nome { min-width: 12.5rem; }
+    .arvore .camada { font-size: .78rem; }
+    .arvore .obs { font-family: var(--fonte-texto); color: var(--cota); font-size: .88rem; }
+
+    dl.glossario { max-width: 46rem; margin: 0; }
+    dl.glossario div { padding: var(--e2) 0; border-top: 1px solid var(--linha); }
+    dl.glossario dt { font-family: var(--fonte-tecnica); font-weight: 600; font-size: 1.125rem; }
+    dl.glossario dd { margin: 0; }
+
+    .rodape { margin-top: var(--e6); padding: var(--e4) clamp(var(--e3), 4vw, var(--e5)); border-top: 1px solid var(--linha); color: var(--cota); font-size: .8rem; }
+
+    @media (max-width: 900px) {
+      .pagina { grid-template-columns: minmax(0, 1fr); gap: var(--e4); }
+      .sumario { position: static; }
+      .sumario ol { columns: 2; }
+      .sumario .sub { display: none; }
+    }
+    @media (max-width: 640px) {
+      h1 { font-size: 1.953rem; }
+      h2 { font-size: 1.5625rem; }
+      .introducao p { font-size: 1rem; }
+      .sumario ol { columns: 1; }
+      .dica-rolagem { display: block; }
+      .carimbo th { width: 7rem; }
+      .arvore .nome, .arvore .n1 .nome, .arvore .n2 .nome { min-width: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="index.html">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26"/><path d="M7 25 L25 25 L25 13 Z"/></svg>
+      arq-calc
+    </a>
+    <nav aria-label="Documentação"><a href="index.html">Documentação visual do projeto</a></nav>
+  </header>
+
+  <div class="pagina">
+    <nav class="sumario" aria-labelledby="titulo-sumario">
+      <h2 id="titulo-sumario">Nesta página</h2>
+      <ol>
+        <li><a href="#inicio">Visão geral</a></li>
+        <li><a href="#mapa">O mapa do projeto</a></li>
+        <li><a href="#viagem">A viagem de um número</a></li>
+        <li><a href="#tecnologias">Cada tecnologia</a></li>
+        <li class="sub"><a href="#python">Python</a></li>
+        <li class="sub"><a href="#flask">Flask</a></li>
+        <li class="sub"><a href="#jinja">Jinja2</a></li>
+        <li class="sub"><a href="#html">HTML</a></li>
+        <li class="sub"><a href="#css">CSS</a></li>
+        <li class="sub"><a href="#javascript">JavaScript</a></li>
+        <li class="sub"><a href="#svg">SVG</a></li>
+        <li class="sub"><a href="#json">JSON e API</a></li>
+        <li class="sub"><a href="#pytest">pytest</a></li>
+        <li class="sub"><a href="#venv">venv e pip</a></li>
+        <li class="sub"><a href="#git">Git</a></li>
+        <li class="sub"><a href="#bat">Arquivos .bat</a></li>
+        <li><a href="#arquivos">Arquivo por arquivo</a></li>
+        <li><a href="#mudar">Quero mudar…</a></li>
+        <li><a href="#fora">O que ficou de fora</a></li>
+        <li><a href="#glossario">Glossário</a></li>
+      </ol>
+    </nav>
+
+    <main class="conteudo">
+      <!-- ============================================================ -->
+      <section class="introducao" id="inicio" aria-labelledby="titulo-inicio">
+        <h1 id="titulo-inicio">As tecnologias do arq-calc</h1>
+        <p>Um guia para entender de que é feito o projeto: o que cada tecnologia faz, onde ela aparece no código e como as peças conversam entre si. Não é preciso saber programar para acompanhar.</p>
+        <p>A ideia central cabe numa frase: <strong>o navegador desenha, o Python calcula.</strong> Tudo o que existe no projeto serve a essa divisão.</p>
+      </section>
+
+      <!-- ============================================================ -->
+      <section id="mapa" aria-labelledby="titulo-mapa">
+        <h2 id="titulo-mapa">O mapa do projeto</h2>
+        <p>O arq-calc tem duas metades que rodam no mesmo computador quando você usa o <code>iniciar.bat</code>, mas que poderiam estar em máquinas diferentes. À esquerda, o que o navegador entende. À direita, o servidor em Python. Embaixo, as ferramentas que não aparecem para quem usa o site, mas mantêm o projeto de pé.</p>
+
+        <p class="dica-rolagem">Arraste o diagrama para o lado para ver tudo.</p>
+        <div class="diagrama">
+          <svg viewBox="0 0 900 470" role="img" aria-labelledby="desc-mapa">
+            <title id="desc-mapa">Mapa das tecnologias. No navegador: HTML, CSS, JavaScript e SVG. No servidor: Flask com rotas.py, Jinja2 com os templates, e os módulos de cálculo em Python puro. Eles conversam por HTTP: na primeira visita o servidor devolve a página pronta; a cada digitação, o JavaScript envia os campos e recebe JSON. Embaixo, ferramentas de apoio: pytest, venv e pip, Git e os arquivos .bat.</title>
+            <defs>
+              <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#24364A"/></marker>
+              <marker id="seta-azul" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#28679A"/></marker>
+            </defs>
+
+            <!-- Navegador -->
+            <rect class="d-caixa-nav" x="10" y="10" width="300" height="330" rx="4"/>
+            <text class="d-t1" x="28" y="40">No navegador</text>
+            <text class="d-t3" x="28" y="60">Chrome, Edge, Firefox…</text>
+            <g>
+              <rect class="d-chip" x="28" y="80" width="264" height="52" rx="3"/>
+              <text class="d-t2" x="42" y="103">HTML</text><text class="d-t3" x="42" y="121">a estrutura: campos, títulos, tabela</text>
+              <rect class="d-chip" x="28" y="142" width="264" height="52" rx="3"/>
+              <text class="d-t2" x="42" y="165">CSS</text><text class="d-t3" x="42" y="183">a aparência: cores, letras, layout</text>
+              <rect class="d-chip" x="28" y="204" width="264" height="52" rx="3"/>
+              <text class="d-t2" x="42" y="227">JavaScript</text><text class="d-t3" x="42" y="245">o comportamento: escuta e reage</text>
+              <rect class="d-chip" x="28" y="266" width="264" height="52" rx="3"/>
+              <text class="d-t2" x="42" y="289">SVG</text><text class="d-t3" x="42" y="307">o desenho: corte da rampa</text>
+            </g>
+
+            <!-- Servidor -->
+            <rect class="d-caixa-srv" x="590" y="10" width="300" height="330" rx="4"/>
+            <text class="d-t1" x="608" y="40">No servidor Python</text>
+            <text class="d-t3" x="608" y="60">python run.py</text>
+            <rect class="d-chip" x="608" y="80" width="264" height="52" rx="3"/>
+            <text class="d-t2" x="622" y="103">Flask</text><text class="d-t3" x="622" y="121">recebe pedidos: rotas.py</text>
+            <rect class="d-chip" x="608" y="142" width="264" height="52" rx="3"/>
+            <text class="d-t2" x="622" y="165">Jinja2</text><text class="d-t3" x="622" y="183">monta o HTML: templates/</text>
+            <rect class="d-caixa-py" x="608" y="210" width="264" height="108" rx="3"/>
+            <text class="d-t2" x="622" y="234">Python puro</text>
+            <text class="d-t3" x="622" y="252">app/calculos/</text>
+            <text class="d-t3" x="622" y="272">fórmulas, validações e NBR 9050,</text>
+            <text class="d-t3" x="622" y="290">sem saber que existe um site</text>
+
+            <!-- Conversa -->
+            <text class="d-t2" x="450" y="88" text-anchor="middle">Primeira visita</text>
+            <path class="d-seta" d="M310 110 L588 110"/>
+            <text class="d-tcod" x="450" y="128" text-anchor="middle">GET /indices</text>
+            <path class="d-seta-volta" d="M588 148 L312 148"/>
+            <text class="d-t3" x="450" y="166" text-anchor="middle">página HTML pronta, montada pelo Jinja2</text>
+
+            <text class="d-t2" x="450" y="218" text-anchor="middle">A cada digitação</text>
+            <path class="d-seta" d="M310 240 L588 240"/>
+            <text class="d-tcod" x="450" y="258" text-anchor="middle">POST /api/indices</text>
+            <path class="d-seta-volta" d="M588 278 L312 278"/>
+            <text class="d-t3" x="450" y="296" text-anchor="middle">JSON com os resultados já formatados</text>
+
+            <!-- Ferramentas -->
+            <rect class="d-caixa-ferr" x="10" y="368" width="880" height="92" rx="4"/>
+            <text class="d-t1" x="28" y="396">Ferramentas de apoio</text>
+            <text class="d-t3" x="28" y="414">não rodam no site, mas cuidam do projeto</text>
+            <rect class="d-chip" x="300" y="380" width="134" height="66" rx="3"/>
+            <text class="d-t2" x="314" y="405">pytest</text><text class="d-t3" x="314" y="425">confere as contas</text>
+            <rect class="d-chip" x="446" y="380" width="134" height="66" rx="3"/>
+            <text class="d-t2" x="460" y="405">venv e pip</text><text class="d-t3" x="460" y="425">instalam o Flask</text>
+            <rect class="d-chip" x="592" y="380" width="134" height="66" rx="3"/>
+            <text class="d-t2" x="606" y="405">Git</text><text class="d-t3" x="606" y="425">guarda o histórico</text>
+            <rect class="d-chip" x="738" y="380" width="134" height="66" rx="3"/>
+            <text class="d-t2" x="752" y="405">.bat</text><text class="d-t3" x="752" y="425">instala no Windows</text>
+          </svg>
+        </div>
+        <p class="legenda-diagrama">Setas cheias: pedidos do navegador. Setas tracejadas em azul: respostas do servidor. As cores das caixas se repetem nas etiquetas de cada tecnologia mais abaixo.</p>
+      </section>
+
+      <!-- ============================================================ -->
+      <section id="viagem" aria-labelledby="titulo-viagem">
+        <h2 id="titulo-viagem">A viagem de um número</h2>
+        <p>Veja o que acontece, passo a passo, quando você digita <code>360</code> no campo “Área do terreno”. Cada coluna é uma parte do sistema; o tempo corre de cima para baixo. A viagem inteira leva uma fração de segundo.</p>
+
+        <p class="dica-rolagem">Arraste o diagrama para o lado para ver tudo.</p>
+        <div class="diagrama">
+          <svg viewBox="0 0 900 520" role="img" aria-labelledby="desc-viagem">
+            <title id="desc-viagem">Diagrama de sequência em sete passos: você digita; o JavaScript espera 250 milissegundos; envia POST para o Flask; o Flask chama calcular_indices; o módulo devolve o resultado; o Flask responde com JSON; o JavaScript atualiza o quadro e a situação de cada índice.</title>
+            <defs>
+              <marker id="seta2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#24364A"/></marker>
+              <marker id="seta2-azul" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#28679A"/></marker>
+            </defs>
+            <!-- cabeçalhos -->
+            <rect class="d-caixa" x="20" y="10" width="160" height="56" rx="3"/>
+            <text class="d-t2" x="100" y="34" text-anchor="middle">Você</text><text class="d-t3" x="100" y="53" text-anchor="middle">teclado e tela</text>
+            <rect class="d-caixa-nav" x="250" y="10" width="160" height="56" rx="3"/>
+            <text class="d-t2" x="330" y="34" text-anchor="middle">Navegador</text><text class="d-t3" x="330" y="53" text-anchor="middle">indices.js</text>
+            <rect class="d-caixa-srv" x="480" y="10" width="160" height="56" rx="3"/>
+            <text class="d-t2" x="560" y="34" text-anchor="middle">Flask</text><text class="d-t3" x="560" y="53" text-anchor="middle">rotas.py</text>
+            <rect class="d-caixa-py" x="710" y="10" width="170" height="56" rx="3"/>
+            <text class="d-t2" x="795" y="34" text-anchor="middle">Cálculos</text><text class="d-t3" x="795" y="53" text-anchor="middle">indices.py</text>
+            <!-- linhas de vida -->
+            <line class="d-vida" x1="100" y1="66" x2="100" y2="510"/>
+            <line class="d-vida" x1="330" y1="66" x2="330" y2="510"/>
+            <line class="d-vida" x1="560" y1="66" x2="560" y2="510"/>
+            <line class="d-vida" x1="795" y1="66" x2="795" y2="510"/>
+
+            <!-- 1 -->
+            <circle class="d-bola" cx="34" cy="104" r="11"/><text class="d-num" x="34" y="109" text-anchor="middle">1</text>
+            <path d="M100 110 L326 110" stroke="#24364A" stroke-width="1.3" fill="none" marker-end="url(#seta2)"/>
+            <text class="d-t3" x="112" y="102">digita “360”</text>
+            <!-- 2 -->
+            <circle class="d-bola" cx="34" cy="160" r="11"/><text class="d-num" x="34" y="165" text-anchor="middle">2</text>
+            <path d="M330 150 C 380 150, 380 182, 334 182" stroke="#24364A" stroke-width="1.3" fill="none" marker-end="url(#seta2)"/>
+            <text class="d-t3" x="388" y="160">espera 250 ms</text>
+            <text class="d-t3" x="388" y="176">sem novas teclas</text>
+            <!-- 3 -->
+            <circle class="d-bola" cx="34" cy="226" r="11"/><text class="d-num" x="34" y="231" text-anchor="middle">3</text>
+            <path d="M330 232 L556 232" stroke="#24364A" stroke-width="1.3" fill="none" marker-end="url(#seta2)"/>
+            <text class="d-tcod" x="342" y="224">POST /api/indices</text>
+            <!-- 4 -->
+            <circle class="d-bola" cx="34" cy="282" r="11"/><text class="d-num" x="34" y="287" text-anchor="middle">4</text>
+            <path d="M560 288 L791 288" stroke="#24364A" stroke-width="1.3" fill="none" marker-end="url(#seta2)"/>
+            <text class="d-tcod" x="572" y="280">calcular_indices(dados)</text>
+            <!-- 5 -->
+            <circle class="d-bola" cx="34" cy="338" r="11"/><text class="d-num" x="34" y="343" text-anchor="middle">5</text>
+            <path d="M795 344 L564 344" stroke="#28679A" stroke-width="1.3" stroke-dasharray="5 3" fill="none" marker-end="url(#seta2-azul)"/>
+            <text class="d-t3" x="604" y="336">ResultadoIndices</text>
+            <!-- 6 -->
+            <circle class="d-bola" cx="34" cy="394" r="11"/><text class="d-num" x="34" y="399" text-anchor="middle">6</text>
+            <path d="M560 400 L334 400" stroke="#28679A" stroke-width="1.3" stroke-dasharray="5 3" fill="none" marker-end="url(#seta2-azul)"/>
+            <text class="d-tcod" x="350" y="392">JSON 200: "360,00 m²"</text>
+            <!-- 7 -->
+            <circle class="d-bola" cx="34" cy="456" r="11"/><text class="d-num" x="34" y="461" text-anchor="middle">7</text>
+            <path d="M330 462 L104 462" stroke="#28679A" stroke-width="1.3" stroke-dasharray="5 3" fill="none" marker-end="url(#seta2-azul)"/>
+            <text class="d-t3" x="116" y="454">quadro atualizado</text>
+            <text class="d-t3" x="116" y="480">e aviso para leitor de tela</text>
+          </svg>
+        </div>
+
+        <ol>
+          <li><strong>Você digita.</strong> O HTML entrega cada tecla para o JavaScript como um evento <code>input</code>.</li>
+          <li><strong>O JavaScript espera.</strong> Se você ainda está digitando, não adianta calcular. Ele espera 250 ms de silêncio. Essa técnica se chama <em>debounce</em>, e você pode testá-la logo abaixo, na ficha do JavaScript.</li>
+          <li><strong>O pedido sai.</strong> O JavaScript junta todos os campos num pacote JSON e envia ao servidor pelo endereço <code>/api/indices</code>.</li>
+          <li><strong>O Flask encaminha.</strong> Ele não faz conta nenhuma: só lê o pacote e chama a função Python certa.</li>
+          <li><strong>O Python calcula.</strong> Lê “360” (aceitando vírgula ou ponto), valida, calcula os índices possíveis e compara com os limites.</li>
+          <li><strong>A resposta volta.</strong> O Flask transforma o resultado em JSON, já com os números no formato brasileiro.</li>
+          <li><strong>O navegador mostra.</strong> O JavaScript atualiza o quadro de áreas e índices e escreve a situação de cada índice numa região que leitores de tela anunciam em voz alta. Na calculadora de rampa, este passo também redesenha o corte em SVG.</li>
+        </ol>
+      </section>
+
+      <!-- ============================================================ -->
+      <section id="tecnologias" aria-labelledby="titulo-tecnologias">
+        <h2 id="titulo-tecnologias">Cada tecnologia</h2>
+        <p>Cada ficha segue o mesmo roteiro: o que é, uma comparação com o mundo da arquitetura, onde fica no projeto e um trecho real do código. A etiqueta ao lado do nome indica a camada, com as mesmas cores do mapa.</p>
+
+        <!-- Python -->
+        <article class="ficha" id="python" aria-labelledby="t-python">
+          <h3 id="t-python">Python <span class="camada py">cálculos</span></h3>
+          <p class="resumo-ficha">A linguagem de programação em que estão todas as contas do projeto.</p>
+          <p class="analogia">É o memorial de cálculo. Fica separado dos desenhos e pode ser conferido linha a linha por qualquer pessoa.</p>
+          <table class="carimbo">
+            <tr><th scope="row">Onde fica</th><td><code>app/calculos/</code>: <code>indices.py</code>, <code>rampa.py</code>, <code>constantes.py</code>, <code>numeros.py</code></td></tr>
+            <tr><th scope="row">Versão</th><td>3.11 ou mais recente</td></tr>
+            <tr><th scope="row">Por que ela</th><td>É legível, muito usada no ensino e tem ótimas ferramentas de teste. Os módulos de cálculo são “puros”: não sabem que existe um site e podem ser reaproveitados num script, numa planilha ou em outro programa.</td></tr>
+          </table>
+          <p class="rotulo-codigo">A fórmula da taxa de ocupação, em <code>app/calculos/indices.py</code>:</p>
+<pre><code><span class="kw">def</span> taxa_de_ocupacao(area_projecao: float, area_terreno: float) -&gt; float:
+    <span class="s">"""Calcula a taxa de ocupação em porcentagem."""</span>
+    _exigir_terreno_positivo(area_terreno)
+    <span class="kw">return</span> area_projecao / area_terreno * 100</code></pre>
+          <p>O <code>: float</code> e o <code>-&gt; float</code> são <strong>tipos</strong>: avisam que a função recebe números e devolve um número. O texto entre aspas triplas é a <strong>docstring</strong>, a explicação em português que acompanha cada função.</p>
+        </article>
+
+        <!-- Flask -->
+        <article class="ficha" id="flask" aria-labelledby="t-flask">
+          <h3 id="t-flask">Flask <span class="camada srv">servidor</span></h3>
+          <p class="resumo-ficha">Uma biblioteca de Python que transforma funções em endereços de site.</p>
+          <p class="analogia">É o protocolo da prefeitura: recebe o pedido no balcão, encaminha para o setor certo e devolve a resposta carimbada. Não analisa nada sozinho.</p>
+          <table class="carimbo">
+            <tr><th scope="row">Onde fica</th><td><code>app/__init__.py</code> cria o app; <code>app/rotas.py</code> define os endereços; <code>run.py</code> liga o servidor</td></tr>
+            <tr><th scope="row">Versão</th><td>3.1.3, fixada no <code>requirements.txt</code>. Junto vêm o Jinja2 e o Werkzeug, o servidor de desenvolvimento.</td></tr>
+            <tr><th scope="row">Por que ela</th><td>É pequena e direta. O projeto tem só cinco endereços, e um framework maior, como o Django, traria banco de dados, painel administrativo e login que ninguém pediu.</td></tr>
+          </table>
+          <p class="rotulo-codigo">O endereço da calculadora de índices, em <code>app/rotas.py</code>:</p>
+<pre><code>@bp.post(<span class="s">"/api/indices"</span>)
+<span class="kw">def</span> api_indices():
+    dados = _ler_json()
+    <span class="kw">if</span> dados <span class="kw">is</span> None:
+        <span class="kw">return</span> _erro_json_invalido()
+    <span class="kw">return</span> jsonify(_serializar_indices(calcular_indices(dados))), 200</code></pre>
+          <p>A linha com <code>@</code> diz: “quando chegar um pedido do tipo POST em <code>/api/indices</code>, execute esta função”. As outras quatro rotas são <code>/</code>, <code>/indices</code>, <code>/rampa</code> e <code>/api/rampa</code>.</p>
+        </article>
+
+        <!-- Jinja2 -->
+        <article class="ficha" id="jinja" aria-labelledby="t-jinja">
+          <h3 id="t-jinja">Jinja2 <span class="camada srv">servidor</span></h3>
+          <p class="resumo-ficha">Um sistema de modelos: arquivos HTML com lacunas que o Python preenche antes de enviar a página.</p>
+          <p class="analogia">É a prancha com carimbo padrão. A moldura, o cabeçalho e o rodapé são os mesmos em todas as folhas; só o conteúdo de cada uma muda.</p>
+          <table class="carimbo">
+            <tr><th scope="row">Onde fica</th><td><code>app/templates/</code>: <code>base.html</code> é a moldura; <code>indices.html</code> e <code>rampa.html</code> preenchem o miolo</td></tr>
+            <tr><th scope="row">Versão</th><td>3.1, instalada junto com o Flask</td></tr>
+            <tr><th scope="row">Por que ela</th><td>Evita repetir cabeçalho e rodapé em cada página, e permite que valores do Python, como os limites da NBR, apareçam no HTML já formatados.</td></tr>
+          </table>
+          <p class="rotulo-codigo">Trechos de <code>app/templates/</code>:</p>
+<pre><code><span class="com">{# indices.html herda a moldura e só preenche o bloco "conteudo" #}</span>
+{% extends <span class="s">"base.html"</span> %}
+{% block conteudo %} … {% endblock %}
+
+<span class="com">{# o filtro "br" formata 8.33 como "8,33" #}</span>
+{{ r|br }} %
+
+<span class="com">{# monta o endereço certo do arquivo de estilo #}</span>
+{{ url_for(<span class="s">'static'</span>, filename=<span class="s">'css/estilo.css'</span>) }}</code></pre>
+          <p>Tudo entre <code>{% %}</code> é instrução; tudo entre <code>{{ }}</code> é um valor que será impresso. O navegador nunca vê essas marcas: recebe o HTML já pronto.</p>
+        </article>
+
+        <!-- HTML -->
+        <article class="ficha" id="html" aria-labelledby="t-html">
+          <h3 id="t-html">HTML <span class="camada nav">navegador</span></h3>
+          <p class="resumo-ficha">A linguagem que descreve a estrutura da página: o que é título, campo, tabela, figura.</p>
+          <p class="analogia">É a planta de layout: diz onde cada ambiente fica e para que serve, sem falar de acabamento.</p>
+          <table class="carimbo">
+            <tr><th scope="row">Onde fica</th><td>Nos templates do Jinja2 e nesta documentação</td></tr>
+            <tr><th scope="row">Destaques</th><td>Cada campo tem um <code>&lt;label&gt;</code> ligado a ele; os erros são ligados ao campo por <code>aria-describedby</code>; os resultados ficam numa região <code>aria-live</code>, que leitores de tela anunciam quando muda.</td></tr>
+            <tr><th scope="row">Por que assim</th><td>Um HTML bem marcado funciona com teclado, com leitor de tela e no celular, sem esforço extra.</td></tr>
+          </table>
+          <p class="rotulo-codigo">Um campo da calculadora, em <code>indices.html</code>:</p>
+<pre><code>&lt;label for=<span class="s">"area_terreno"</span>&gt;Área do terreno&lt;/label&gt;
+&lt;input id=<span class="s">"area_terreno"</span> type=<span class="s">"text"</span> inputmode=<span class="s">"decimal"</span>
+       aria-describedby=<span class="s">"erro-area_terreno"</span>&gt;
+&lt;p class=<span class="s">"erro"</span> id=<span class="s">"erro-area_terreno"</span>&gt;&lt;/p&gt;</code></pre>
+          <p>O <code>inputmode="decimal"</code> faz o celular abrir o teclado numérico com vírgula. O tipo é <code>text</code>, e não <code>number</code>, porque o campo numérico do navegador rejeita a vírgula em alguns sistemas.</p>
+        </article>
+
+        <!-- CSS -->
+        <article class="ficha" id="css" aria-labelledby="t-css">
+          <h3 id="t-css">CSS <span class="camada nav">navegador</span></h3>
+          <p class="resumo-ficha">A linguagem da aparência: cores, letras, espaçamentos e a organização da página em diferentes telas.</p>
+          <p class="analogia">É a tabela de acabamentos e o caderno de especificações: define materiais e cores uma vez e aplica em toda a obra.</p>
+          <table class="carimbo">
+            <tr><th scope="row">Onde fica</th><td><code>app/static/css/estilo.css</code></td></tr>
+            <tr><th scope="row">Destaques</th><td><strong>Variáveis</strong> guardam a paleta num só lugar. <strong>Grid</strong> divide a página em formulário e prancha. <strong>Media queries</strong> reorganizam tudo no celular. <code>prefers-reduced-motion</code> desliga as animações para quem pediu isso no sistema.</td></tr>
+            <tr><th scope="row">Por que puro</th><td>Sem bibliotecas como Bootstrap ou Tailwind: o visual é próprio do projeto e não precisa de etapa de compilação.</td></tr>
+          </table>
+          <p class="rotulo-codigo">Trechos de <code>estilo.css</code>:</p>
+<pre><code><span class="com">/* a paleta, definida uma vez */</span>
+:root {
+  --vegetal: #EAEFEF;      <span class="com">/* fundo geral */</span>
+  --heliografico: #28679A; <span class="com">/* interação */</span>
+  --grafite: #24364A;      <span class="com">/* texto, no lugar do preto */</span>
+}
+
+<span class="com">/* formulário à esquerda, prancha à direita */</span>
+.bancada {
+  display: grid;
+  grid-template-columns: minmax(16rem, 21rem) minmax(0, 1fr);
+}
+
+<span class="com">/* no celular, uma coluna só */</span>
+@media (max-width: 860px) {
+  .bancada { grid-template-columns: 1fr; }
+}</code></pre>
+        </article>
+
+        <!-- JavaScript -->
+        <article class="ficha" id="javascript" aria-labelledby="t-js">
+          <h3 id="t-js">JavaScript <span class="camada nav">navegador</span></h3>
+          <p class="resumo-ficha">A linguagem que dá comportamento à página: percebe o que você faz, conversa com o servidor e redesenha a tela.</p>
+          <p class="analogia">É o desenhista atento na prancheta: espera você terminar de ditar a medida, confere com o calculista e atualiza a prancha.</p>
+          <table class="carimbo">
+            <tr><th scope="row">Onde fica</th><td><code>app/static/js/</code>: <code>comum.js</code> (ferramentas comuns), <code>indices.js</code> e <code>rampa.js</code></td></tr>
+            <tr><th scope="row">Destaques</th><td><strong>Eventos</strong> escutam a digitação. <strong>Debounce</strong> espera uma pausa. <strong>fetch</strong> envia o pedido. <strong>AbortController</strong> cancela pedidos antigos, para uma resposta atrasada não apagar uma mais nova.</td></tr>
+            <tr><th scope="row">Regra do projeto</th><td>O JavaScript nunca refaz uma fórmula. Ele só desenha o que a API devolve, então não existe risco de a tela e o cálculo discordarem.</td></tr>
+          </table>
+          <p class="rotulo-codigo">O debounce inteiro, em <code>comum.js</code>:</p>
+<pre><code><span class="kw">function</span> debounce(funcao, espera = 250) {
+  <span class="kw">let</span> temporizador;
+  <span class="kw">return</span> (...args) =&gt; {
+    clearTimeout(temporizador);  <span class="com">// nova tecla: cancela a espera anterior</span>
+    temporizador = setTimeout(() =&gt; funcao(...args), espera);
+  };
+}</code></pre>
+
+          <div class="demo" id="demo-debounce">
+            <label for="campo-demo">Experimente: digite rápido e depois pare</label>
+            <input id="campo-demo" type="text" inputmode="decimal" autocomplete="off" placeholder="1.234,56">
+            <div class="linha-tempo" aria-hidden="true">
+              <span class="faixa teclas">Teclas</span>
+              <span class="faixa pedidos">Pedidos ao servidor</span>
+              <div id="marcas-demo"></div>
+            </div>
+            <p class="contadores" aria-live="polite"><span id="cont-teclas">0</span> teclas, <strong><span id="cont-pedidos">0</span> pedidos</strong></p>
+            <p class="analogia" style="margin:0">Cada traço cinza é uma tecla; cada traço azul é um pedido que seria enviado. Sem o debounce, haveria um pedido por tecla. A linha recomeça depois de alguns segundos parado.</p>
+          </div>
+        </article>
+
+        <!-- SVG -->
+        <article class="ficha" id="svg" aria-labelledby="t-svg">
+          <h3 id="t-svg">SVG <span class="camada nav">navegador</span></h3>
+          <p class="resumo-ficha">Um formato de desenho vetorial que o navegador entende, escrito com linhas, retângulos e textos, como num CAD.</p>
+          <p class="analogia">É o desenho técnico em si. Não é uma foto: é feito de entidades com coordenadas, por isso fica nítido em qualquer zoom e pode ser redesenhado a cada número digitado.</p>
+          <table class="carimbo">
+            <tr><th scope="row">Onde fica</th><td>A área de desenho está em <code>rampa.html</code>; o <code>rampa.js</code> cria e posiciona as linhas a cada atualização</td></tr>
+            <tr><th scope="row">Destaques</th><td><strong>Padrões</strong> (<code>&lt;pattern&gt;</code>) geram as hachuras. O <strong>viewBox</strong> define o “papel” em unidades próprias, e o desenho se ajusta a qualquer largura de tela.</td></tr>
+            <tr><th scope="row">Por que ele</th><td>Uma imagem comum teria de ser gerada no servidor a cada tecla. O SVG é texto, leve, acessível e animável.</td></tr>
+          </table>
+          <p class="rotulo-codigo">Como nasce a hachura do corte da rampa:</p>
+          <div class="diagrama" style="max-width:46rem">
+            <svg viewBox="0 0 640 170" role="img" aria-labelledby="desc-hachura" style="min-width:30rem">
+              <title id="desc-hachura">Um ladrilho de 8 por 8 unidades com uma linha vertical, girado 45 graus e repetido, forma a hachura diagonal do corte da rampa.</title>
+              <defs>
+                <pattern id="ex-hachura" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#28679A" stroke-opacity=".45"/></pattern>
+              </defs>
+              <rect x="30" y="40" width="84" height="84" fill="#FBFCFB" stroke="#566878" stroke-dasharray="3 3"/>
+              <line x1="30" y1="40" x2="30" y2="124" stroke="#24364A" stroke-width="3"/>
+              <text class="d-t2" x="30" y="150">1. ladrilho 8 × 8</text>
+              <text class="d-t3" x="30" y="28">uma linha vertical</text>
+              <path d="M140 82 L200 82" stroke="#24364A" stroke-width="1.3" marker-end="url(#seta)"/>
+              <g transform="translate(270 82) rotate(45)"><rect x="-42" y="-42" width="84" height="84" fill="#FBFCFB" stroke="#566878" stroke-dasharray="3 3"/><line x1="-42" y1="-42" x2="-42" y2="42" stroke="#24364A" stroke-width="3"/></g>
+              <text class="d-t2" x="225" y="150">2. girado 45°</text>
+              <path d="M340 82 L400 82" stroke="#24364A" stroke-width="1.3" marker-end="url(#seta)"/>
+              <path d="M420 134 L610 134 L610 30 Z" fill="url(#ex-hachura)" stroke="#24364A" stroke-width="1.2"/><line x1="420" y1="134" x2="610" y2="30" stroke="#28679A" stroke-width="3.5" stroke-linecap="round"/>
+              <text class="d-t2" x="420" y="158">3. repetido no corte</text>
+            </svg>
+          </div>
+<pre><code>&lt;pattern id=<span class="s">"hachura-corte"</span> width=<span class="s">"8"</span> height=<span class="s">"8"</span>
+         patternUnits=<span class="s">"userSpaceOnUse"</span> patternTransform=<span class="s">"rotate(45)"</span>&gt;
+  &lt;line x1=<span class="s">"0"</span> y1=<span class="s">"0"</span> x2=<span class="s">"0"</span> y2=<span class="s">"8"</span> class=<span class="s">"h-corte"</span> /&gt;
+&lt;/pattern&gt;</code></pre>
+        </article>
+
+        <!-- JSON e API -->
+        <article class="ficha" id="json" aria-labelledby="t-json">
+          <h3 id="t-json">JSON e API <span class="camada srv">servidor</span></h3>
+          <p class="resumo-ficha">JSON é um formato de texto para trocar dados. API é o combinado de quais pedidos o servidor aceita e o que ele responde.</p>
+          <p class="analogia">É o formulário padrão de requerimento: campos fixos, que os dois lados sabem ler sem precisar conversar.</p>
+          <table class="carimbo">
+            <tr><th scope="row">Endereços</th><td><code>POST /api/indices</code> e <code>POST /api/rampa</code></td></tr>
+            <tr><th scope="row">Respostas</th><td><strong>200</strong>: deu certo. <strong>422</strong>: os dados chegaram, mas algum valor é inválido, e a resposta diz qual. <strong>400</strong>: o pacote nem é JSON.</td></tr>
+            <tr><th scope="row">Por que assim</th><td>Separar API e interface permite trocar uma sem mexer na outra. Um aplicativo de celular, por exemplo, poderia usar a mesma API.</td></tr>
+          </table>
+          <p class="rotulo-codigo">Pedido e resposta da rampa, resumidos:</p>
+<pre><code><span class="com">// o navegador envia</span>
+{ <span class="s">"modo"</span>: <span class="s">"inclinacao"</span>, <span class="s">"comprimento"</span>: <span class="s">"9,6"</span>, <span class="s">"altura"</span>: <span class="s">"0,8"</span> }
+
+<span class="com">// o servidor responde (200)</span>
+{
+  <span class="s">"ok"</span>: true,
+  <span class="s">"valores"</span>: { <span class="s">"inclinacao"</span>: { <span class="s">"valor"</span>: 8.333333, <span class="s">"texto"</span>: <span class="s">"8,33 %"</span> }, … },
+  <span class="s">"razao"</span>: <span class="s">"1:12"</span>,
+  <span class="s">"verificacao"</span>: { <span class="s">"situacao"</span>: <span class="s">"Conforme"</span>, … }
+}</code></pre>
+          <p>Cada número vem duas vezes: <code>valor</code> é o número puro, que o JavaScript usa para desenhar, e <code>texto</code> é a versão formatada, que vai para a tela. Assim a formatação brasileira também fica num lugar só, no Python.</p>
+        </article>
+
+        <!-- pytest -->
+        <article class="ficha" id="pytest" aria-labelledby="t-pytest">
+          <h3 id="t-pytest">pytest <span class="camada ferr">ferramenta</span></h3>
+          <p class="resumo-ficha">Uma ferramenta que roda testes automáticos: pequenos programas que conferem se as contas dão o resultado esperado.</p>
+          <p class="analogia">É a verificação de projeto feita por um colega, só que repetida inteira em menos de um segundo, toda vez que algo muda.</p>
+          <table class="carimbo">
+            <tr><th scope="row">Onde fica</th><td><code>tests/</code>: um arquivo para índices, um para rampa, um para a API e um para as páginas</td></tr>
+            <tr><th scope="row">Versão</th><td>9.2.0, no <code>requirements-dev.txt</code>, porque só quem desenvolve precisa dela</td></tr>
+            <tr><th scope="row">O que confere</th><td>Fórmulas, leitura de vírgula e ponto, mensagens de erro, as fronteiras exatas da norma (5 %, 6,25 %, 8,33 % e 1:12) e os códigos de resposta da API: 84 testes no total.</td></tr>
+          </table>
+          <p class="rotulo-codigo">Um teste real, em <code>tests/test_indices.py</code>:</p>
+<pre><code><span class="kw">def</span> test_taxa_de_ocupacao_dentro_do_limite_com_margem():
+    r = calcular_indices({<span class="s">"area_terreno"</span>: <span class="s">"500"</span>, <span class="s">"area_projecao"</span>: <span class="s">"279"</span>,
+                          <span class="s">"taxa_ocupacao_max"</span>: <span class="s">"60"</span>})
+    s = r.situacoes[<span class="s">"taxa_ocupacao"</span>]
+    <span class="kw">assert</span> s.dentro
+    <span class="kw">assert</span> s.margem == pytest.approx(4.2)</code></pre>
+          <p>Lê-se assim: “num terreno de 500 m² com 279 m² de projeção e limite de 60 %, o índice deve estar dentro, com 4,2 pontos de folga”. Se alguém alterar a fórmula por engano, este teste falha e avisa.</p>
+        </article>
+
+        <!-- venv e pip -->
+        <article class="ficha" id="venv" aria-labelledby="t-venv">
+          <h3 id="t-venv">venv e pip <span class="camada ferr">ferramenta</span></h3>
+          <p class="resumo-ficha">O pip baixa e instala bibliotecas de Python. O venv cria uma pasta isolada onde essas bibliotecas ficam, só para este projeto.</p>
+          <p class="analogia">O venv é o canteiro de obras cercado: os materiais deste projeto não se misturam com os de outros. O <code>requirements.txt</code> é a lista de materiais com marca e modelo.</p>
+          <table class="carimbo">
+            <tr><th scope="row">Onde fica</th><td><code>requirements.txt</code> e <code>requirements-dev.txt</code>; a pasta <code>.venv</code> é criada na instalação e não vai para o Git</td></tr>
+            <tr><th scope="row">Por que versões fixas</th><td><code>Flask==3.1.3</code> garante que quem instalar daqui a um ano receba exatamente a mesma versão que foi testada.</td></tr>
+          </table>
+<pre><code>python -m venv .venv                 <span class="com"># cria o canteiro isolado</span>
+.venv\Scripts\activate               <span class="com"># entra nele (Windows)</span>
+pip install -r requirements.txt      <span class="com"># instala a lista de materiais</span></code></pre>
+        </article>
+
+        <!-- Git -->
+        <article class="ficha" id="git" aria-labelledby="t-git">
+          <h3 id="t-git">Git <span class="camada ferr">ferramenta</span></h3>
+          <p class="resumo-ficha">Um sistema que guarda o histórico de todas as mudanças do projeto. O GitHub é um site que hospeda esse histórico.</p>
+          <p class="analogia">É o controle de revisões da prancha (R00, R01, R02…), com data, autor e motivo de cada alteração, e a possibilidade de voltar a qualquer uma.</p>
+          <table class="carimbo">
+            <tr><th scope="row">Onde fica</th><td>A pasta oculta <code>.git</code>, dentro do zip; <code>.gitignore</code> diz o que não guardar; <code>.gitattributes</code> mantém os <code>.bat</code> no formato do Windows</td></tr>
+            <tr><th scope="row">Histórico</th><td>Um commit por etapa do projeto, do mais novo para o mais antigo</td></tr>
+          </table>
+<pre><code>Guia visual das tecnologias
+Instalador para Windows
+README e documentação visual
+Interface com desenhos técnicos em tempo real
+API JSON para índices e rampa
+Cálculos de índices e rampa com testes
+Estrutura inicial do projeto</code></pre>
+          <p>Para ver isso no seu computador, abra um terminal na pasta e digite <code style="white-space:nowrap">git log --oneline</code>.</p>
+        </article>
+
+        <!-- .bat -->
+        <article class="ficha" id="bat" aria-labelledby="t-bat">
+          <h3 id="t-bat">Arquivos .bat <span class="camada ferr">ferramenta</span></h3>
+          <p class="resumo-ficha">Roteiros de comandos do Windows: executam, em ordem, o que você digitaria à mão num terminal.</p>
+          <p class="analogia">É o roteiro de obra: uma sequência de etapas com verificações no caminho, que qualquer pessoa consegue seguir com dois cliques.</p>
+          <table class="carimbo">
+            <tr><th scope="row">Onde fica</th><td><code>instalar.bat</code> e <code>iniciar.bat</code>, na raiz do projeto</td></tr>
+            <tr><th scope="row">O que fazem</th><td>O instalador procura o Python, cria o venv, instala as dependências e oferece testes e atalho. O iniciar liga o servidor e abre o navegador.</td></tr>
+          </table>
+<pre><code><span class="com">rem trecho do instalar.bat</span>
+%PY% -m venv .venv
+"%VPY%" -m pip install -r requirements.txt --quiet</code></pre>
+        </article>
+      </section>
+
+      <!-- ============================================================ -->
+      <section id="arquivos" aria-labelledby="titulo-arquivos">
+        <h2 id="titulo-arquivos">Arquivo por arquivo</h2>
+        <p>A estrutura completa do projeto, com a tecnologia de cada arquivo.</p>
+        <ul class="arvore">
+          <li><span class="nome">arq-calc/</span></li>
+          <li class="n1"><span class="nome">run.py</span><span class="camada srv">Flask</span><span class="obs">liga o servidor</span></li>
+          <li class="n1"><span class="nome">instalar.bat, iniciar.bat</span><span class="camada ferr">.bat</span><span class="obs">instalação e atalho no Windows</span></li>
+          <li class="n1"><span class="nome">requirements*.txt</span><span class="camada ferr">pip</span><span class="obs">lista de bibliotecas</span></li>
+          <li class="n1"><span class="nome">app/__init__.py, rotas.py</span><span class="camada srv">Flask</span><span class="obs">cria o app e os endereços</span></li>
+          <li class="n1"><span class="nome">app/calculos/</span><span class="camada py">Python</span><span class="obs">todas as fórmulas</span></li>
+          <li class="n2"><span class="nome">indices.py</span><span class="camada py">Python</span><span class="obs">ocupação, aproveitamento, permeabilidade</span></li>
+          <li class="n2"><span class="nome">rampa.py</span><span class="camada py">Python</span><span class="obs">rampa e verificação NBR 9050</span></li>
+          <li class="n2"><span class="nome">constantes.py</span><span class="camada py">Python</span><span class="obs">limites da norma, para conferir</span></li>
+          <li class="n2"><span class="nome">numeros.py</span><span class="camada py">Python</span><span class="obs">vírgula, ponto e formato brasileiro</span></li>
+          <li class="n1"><span class="nome">app/templates/</span><span class="camada srv">Jinja2</span><span class="camada nav">HTML</span><span class="camada nav">SVG</span><span class="obs">as páginas</span></li>
+          <li class="n1"><span class="nome">app/static/css/estilo.css</span><span class="camada nav">CSS</span><span class="obs">a aparência</span></li>
+          <li class="n1"><span class="nome">app/static/js/</span><span class="camada nav">JavaScript</span><span class="obs">comportamento e desenhos</span></li>
+          <li class="n1"><span class="nome">tests/</span><span class="camada ferr">pytest</span><span class="obs">84 testes automáticos</span></li>
+          <li class="n1"><span class="nome">docs/</span><span class="camada nav">HTML</span><span class="camada nav">CSS</span><span class="obs">esta página e a documentação visual</span></li>
+          <li class="n1"><span class="nome">.git/, .gitignore, .gitattributes</span><span class="camada ferr">Git</span><span class="obs">histórico e regras</span></li>
+        </ul>
+      </section>
+
+      <!-- ============================================================ -->
+      <section id="mudar" aria-labelledby="titulo-mudar">
+        <h2 id="titulo-mudar">Quero mudar…</h2>
+        <p>Um atalho para as alterações mais prováveis. Depois de qualquer mudança no Python, rode <code>pytest</code> para conferir se nada quebrou.</p>
+        <div class="tabela-rolagem">
+          <table class="lista">
+            <thead><tr><th scope="col">Quero mudar</th><th scope="col">Arquivo</th><th scope="col">Tecnologia</th></tr></thead>
+            <tbody>
+              <tr><td>Um limite da NBR 9050</td><td><code>app/calculos/constantes.py</code></td><td>Python</td></tr>
+              <tr><td>Uma fórmula ou mensagem de erro</td><td><code>app/calculos/indices.py</code> ou <code>rampa.py</code></td><td>Python</td></tr>
+              <tr><td>Um texto da página, como título ou ajuda</td><td><code>app/templates/indices.html</code> ou <code>rampa.html</code></td><td>HTML e Jinja2</td></tr>
+              <tr><td>Uma cor ou fonte</td><td>bloco <code>:root</code> de <code>app/static/css/estilo.css</code></td><td>CSS</td></tr>
+              <tr><td>O tempo de espera da digitação</td><td><code>debounce(atualizar, 250)</code> em <code>indices.js</code> e <code>rampa.js</code></td><td>JavaScript</td></tr>
+              <tr><td>O desenho da rampa</td><td>função <code>desenhar</code> em <code>rampa.js</code></td><td>JavaScript e SVG</td></tr>
+              <tr><td>A distribuição da tela de índices</td><td>bloco “índices numa tela só” em <code>estilo.css</code></td><td>CSS</td></tr>
+              <tr><td>O cabeçalho ou rodapé de todas as páginas</td><td><code>app/templates/base.html</code></td><td>Jinja2</td></tr>
+              <tr><td>Uma nova calculadora</td><td>novo módulo em <code>app/calculos/</code>, nova rota em <code>rotas.py</code>, novo template e novo JS</td><td>todas</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section id="fora" aria-labelledby="titulo-fora">
+        <h2 id="titulo-fora">O que ficou de fora, e por quê</h2>
+        <p>Escolher tecnologia também é escolher o que não usar. Cada item abaixo resolveria um problema que este projeto não tem.</p>
+        <div class="tabela-rolagem">
+          <table class="lista">
+            <thead><tr><th scope="col">Tecnologia</th><th scope="col">Para que serve</th><th scope="col">Por que não aqui</th></tr></thead>
+            <tbody>
+              <tr><td>React, Vue</td><td>Interfaces grandes com muitas telas e estados</td><td>São duas calculadoras. Exigiriam Node.js e uma etapa de compilação, que o briefing pediu para evitar.</td></tr>
+              <tr><td>Django</td><td>Sites com banco de dados, login e painel administrativo</td><td>O projeto não guarda dados nem tem usuários.</td></tr>
+              <tr><td>Banco de dados</td><td>Guardar informações entre visitas</td><td>Nada é salvo: cada cálculo começa e termina na tela.</td></tr>
+              <tr><td>Bootstrap, Tailwind</td><td>Visual pronto e rápido de montar</td><td>O visual de prancha técnica é próprio do projeto; um kit pronto levaria à cara de “site genérico”.</td></tr>
+              <tr><td>Bibliotecas de gráficos</td><td>Gráficos de barras e linhas</td><td>Planta e corte não são gráficos; SVG escrito à mão dá controle total sobre cotas e hachuras.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <section id="glossario" aria-labelledby="titulo-glossario">
+        <h2 id="titulo-glossario">Glossário</h2>
+        <dl class="glossario">
+          <div><dt>API</dt><dd>O conjunto de endereços e formatos combinados para dois programas conversarem.</dd></div>
+          <div><dt>Commit</dt><dd>Um registro no Git: o estado do projeto num momento, com uma mensagem explicando a mudança.</dd></div>
+          <div><dt>Debounce</dt><dd>Esperar uma pausa antes de agir, para não reagir a cada tecla.</dd></div>
+          <div><dt>Dependência</dt><dd>Uma biblioteca de terceiros que o projeto precisa para funcionar. Aqui, só o Flask.</dd></div>
+          <div><dt>Endpoint ou rota</dt><dd>Um endereço do servidor que responde a um tipo de pedido, como <code>/api/rampa</code>.</dd></div>
+          <div><dt>Evento</dt><dd>Algo que acontece na página e o JavaScript pode escutar: uma tecla, um clique, uma mudança de tamanho de tela.</dd></div>
+          <div><dt>Front-end e back-end</dt><dd>Front-end é o que roda no navegador (HTML, CSS, JavaScript). Back-end é o que roda no servidor (Python, Flask).</dd></div>
+          <div><dt>HTTP, GET e POST</dt><dd>HTTP é o idioma dos pedidos na web. GET pede uma página; POST envia dados para processar.</dd></div>
+          <div><dt>localhost e 127.0.0.1</dt><dd>O endereço do próprio computador. O servidor do arq-calc só aceita conexões da sua máquina.</dd></div>
+          <div><dt>Módulo puro</dt><dd>Código que só faz contas, sem depender de site, tela ou internet. Fácil de testar e reaproveitar.</dd></div>
+          <div><dt>Servidor</dt><dd>Um programa que fica esperando pedidos e responde a eles. No arq-calc, é o <code>python run.py</code>.</dd></div>
+          <div><dt>Teste automatizado</dt><dd>Um pequeno programa que confere se outro programa dá o resultado esperado.</dd></div>
+          <div><dt>Vetorial</dt><dd>Desenho descrito por coordenadas e formas, não por pixels. Fica nítido em qualquer tamanho.</dd></div>
+        </dl>
+      </section>
+    </main>
+  </div>
+
+  <footer class="rodape">
+    <p>arq-calc. Código aberto sob licença MIT. <a href="index.html">Voltar para a documentação visual do projeto</a>.</p>
+  </footer>
+
+  <script>
+    // Demonstração do debounce: mesma lógica do comum.js, mas sem chamar a API.
+    (() => {
+      const campo = document.getElementById("campo-demo");
+      const marcas = document.getElementById("marcas-demo");
+      const contTeclas = document.getElementById("cont-teclas");
+      const contPedidos = document.getElementById("cont-pedidos");
+      const JANELA = 5000; // largura da linha do tempo, em ms
+      let inicio = null, teclas = 0, pedidos = 0, temporizador, reinicio;
+
+      function marcar(classe) {
+        const agora = performance.now();
+        if (inicio === null) inicio = agora;
+        const pos = Math.min(100, ((agora - inicio) / JANELA) * 100);
+        const el = document.createElement("span");
+        el.className = classe;
+        el.style.left = `calc(7.5rem + (100% - 8rem) * ${pos / 100})`;
+        marcas.append(el);
+      }
+
+      function zerar() {
+        inicio = null; teclas = 0; pedidos = 0;
+        marcas.replaceChildren();
+        contTeclas.textContent = "0"; contPedidos.textContent = "0";
+      }
+
+      campo.addEventListener("input", () => {
+        clearTimeout(reinicio);
+        if (inicio !== null && performance.now() - inicio > JANELA) zerar();
+        teclas++;
+        contTeclas.textContent = teclas;
+        marcar("marca-tecla");
+        clearTimeout(temporizador);
+        temporizador = setTimeout(() => {
+          pedidos++;
+          contPedidos.textContent = pedidos;
+          marcar("marca-pedido");
+          reinicio = setTimeout(zerar, 4000);
+        }, 250);
+      });
+    })();
+  </script>
+</body>
+</html>

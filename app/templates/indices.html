@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block titulo %}Índices urbanísticos{% endblock %}
+{% block classe_pagina %}pagina-indices{% endblock %}
+{% block descricao %}Calcule taxa de ocupação, coeficiente de aproveitamento e taxa de permeabilidade e compare com os limites da sua zona.{% endblock %}
+
+{% block conteudo %}
+<div class="abertura">
+  <h1>Índices urbanísticos</h1>
+  <p>Informe as áreas do projeto e veja os índices enquanto digita. Preencha os limites da zona para conferir cada um.</p>
+</div>
+
+<div class="bancada">
+  <form class="entradas" id="form-indices" novalidate>
+    <fieldset>
+      <legend>Áreas do projeto</legend>
+
+      <div class="campo">
+        <label for="area_terreno">Área do terreno</label>
+        <div class="entrada-com-unidade">
+          <input id="area_terreno" name="area_terreno" type="text" inputmode="decimal" autocomplete="off" aria-describedby="erro-area_terreno">
+          <span class="unidade" aria-hidden="true">m²</span>
+        </div>
+        <p class="erro" id="erro-area_terreno"></p>
+      </div>
+
+      <div class="campo">
+        <label for="area_projecao">Área de projeção</label>
+        <div class="entrada-com-unidade">
+          <input id="area_projecao" name="area_projecao" type="text" inputmode="decimal" autocomplete="off" aria-describedby="ajuda-area_projecao erro-area_projecao">
+          <span class="unidade" aria-hidden="true">m²</span>
+        </div>
+        <p class="ajuda" id="ajuda-area_projecao">Área coberta vista de cima, contada uma vez.</p>
+        <p class="erro" id="erro-area_projecao"></p>
+      </div>
+
+      <div class="campo">
+        <label for="area_construida">Área construída</label>
+        <div class="entrada-com-unidade">
+          <input id="area_construida" name="area_construida" type="text" inputmode="decimal" autocomplete="off" aria-describedby="ajuda-area_construida erro-area_construida">
+          <span class="unidade" aria-hidden="true">m²</span>
+        </div>
+        <p class="ajuda" id="ajuda-area_construida">Soma de todos os pavimentos.</p>
+        <p class="erro" id="erro-area_construida"></p>
+      </div>
+
+      <div class="campo">
+        <label for="area_permeavel">Área permeável</label>
+        <div class="entrada-com-unidade">
+          <input id="area_permeavel" name="area_permeavel" type="text" inputmode="decimal" autocomplete="off" aria-describedby="erro-area_permeavel">
+          <span class="unidade" aria-hidden="true">m²</span>
+        </div>
+        <p class="erro" id="erro-area_permeavel"></p>
+      </div>
+    </fieldset>
+
+    <fieldset class="limites" aria-describedby="ajuda-limites">
+      <legend>Limites da zona <span class="opcional">(opcional)</span></legend>
+      <p class="ajuda" id="ajuda-limites">Copie os valores da lei de uso e ocupação do solo do município.</p>
+
+      <div class="campo">
+        <label for="taxa_ocupacao_max">Taxa de ocupação máxima</label>
+        <div class="entrada-com-unidade">
+          <input id="taxa_ocupacao_max" name="taxa_ocupacao_max" type="text" inputmode="decimal" autocomplete="off" aria-describedby="erro-taxa_ocupacao_max">
+          <span class="unidade" aria-hidden="true">%</span>
+        </div>
+        <p class="erro" id="erro-taxa_ocupacao_max"></p>
+      </div>
+
+      <div class="campo">
+        <label for="coeficiente_aproveitamento_max">Coeficiente de aproveitamento máximo</label>
+        <div class="entrada-com-unidade">
+          <input id="coeficiente_aproveitamento_max" name="coeficiente_aproveitamento_max" type="text" inputmode="decimal" autocomplete="off" aria-describedby="erro-coeficiente_aproveitamento_max">
+        </div>
+        <p class="erro" id="erro-coeficiente_aproveitamento_max"></p>
+      </div>
+
+      <div class="campo">
+        <label for="taxa_permeabilidade_min">Taxa de permeabilidade mínima</label>
+        <div class="entrada-com-unidade">
+          <input id="taxa_permeabilidade_min" name="taxa_permeabilidade_min" type="text" inputmode="decimal" autocomplete="off" aria-describedby="erro-taxa_permeabilidade_min">
+          <span class="unidade" aria-hidden="true">%</span>
+        </div>
+        <p class="erro" id="erro-taxa_permeabilidade_min"></p>
+      </div>
+    </fieldset>
+  </form>
+
+  <section class="prancha" aria-labelledby="titulo-quadro">
+    <table class="carimbo" id="carimbo-indices">
+      <caption id="titulo-quadro">Quadro de áreas e índices</caption>
+      <thead>
+        <tr>
+          <th scope="col">Taxa de ocupação</th>
+          <th scope="col">Coeficiente de aproveitamento</th>
+          <th scope="col">Taxa de permeabilidade</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="valores">
+          <td data-indice="taxa_ocupacao"><span class="valor">—</span><span class="limite"></span></td>
+          <td data-indice="coeficiente_aproveitamento"><span class="valor">—</span><span class="limite"></span></td>
+          <td data-indice="taxa_permeabilidade"><span class="valor">—</span><span class="limite"></span></td>
+        </tr>
+        <tr class="rodape-carimbo">
+          <td>Terreno <strong data-area="area_terreno">—</strong></td>
+          <td>Construída <strong data-area="area_construida">—</strong></td>
+          <td>Área total permeável <strong data-indice-texto="area_permeavel_total">—</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <section class="situacao" aria-labelledby="titulo-situacao">
+      <h2 id="titulo-situacao">Situação de cada índice</h2>
+      <div id="situacao-indices" aria-live="polite">
+        <p class="vazio">Comece pela área do terreno. Cada índice aparece aqui assim que os campos dele estiverem preenchidos.</p>
+      </div>
+    </section>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/indices.js') }}"></script>
+{% endblock %}
