@@ -155,26 +155,6 @@ Para entender cada tecnologia usada (Python, Flask, Jinja2, HTML, CSS, JavaScrip
 - **Uma família tipográfica**, Barlow, em duas larguras: a normal para texto e campos, a semicondensada para títulos, cotas e carimbo.
 - **Acessibilidade** sem alarde: labels ligados aos campos, erros ligados por `aria-describedby`, resultados anunciados por `aria-live`, foco visível, navegação por teclado no seletor de modo e respeito a `prefers-reduced-motion`.
 
-## Ideias de evolução
-
-- Guardar e comparar cenários de um mesmo projeto ("antes e depois da mudança").
-- Tabela de parâmetros por zona para alguns municípios, com fonte e data da lei.
-- Rampa com vários segmentos e patamares, verificando também comprimento de patamar e número de segmentos.
-- Planta esquemática do lote como opção, com recuos frontal, lateral e de fundos, informando as dimensões do terreno.
-- Exportar a prancha como PDF ou SVG para anexar ao memorial.
-- Testes de interface com Playwright.
-
-## Commits sugeridos
-
-O histórico do repositório segue estas etapas:
-
-1. `Estrutura inicial do projeto`
-2. `Cálculos de índices e rampa com testes`
-3. `API JSON para índices e rampa`
-4. `Interface com desenhos técnicos em tempo real`
-5. `README e documentação visual`
-6. `Instalador para Windows`
-7. `Guia visual das tecnologias`
 
 ## Licença
 
